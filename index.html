@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3a1c71">
+<title>نورِ علم - اسلامی کوئز</title>
+<meta name="claude:search" content="An Urdu Islamic quiz game. The player picks a category (Quran, pillars of Islam, prophets, Seerat), answers multiple-choice questions and sees a score. Right-to-left, green and gold look. Noor-e-Ilm demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#3a1c71,#0f7b6c 55%,#d76d77) fixed;color:#fdf8ea;font-family:'Noto Nastaliq Urdu',serif;line-height:2.4;min-height:100vh}
+main{max-width:480px;margin:auto;padding:20px 16px;text-align:center}
+h1{color:#e8c46a;margin:0 0 8px;font-size:2rem}
+button{display:block;width:100%;margin:10px 0;padding:8px 14px;border:2px solid #fff5;border-radius:16px;background:#14503f;box-shadow:0 4px 10px #0004;color:inherit;font:inherit;font-size:1.1rem;cursor:pointer}
+button.ok{background:#2e9e5b;border-color:#fff}
+button.no{background:#b3402f;border-color:#fff}
+.q{background:#fdf8ea;color:#0d3b2e;border-radius:16px;padding:12px;font-size:1.25rem}
+small{color:#cfe3da}
+.d{background:linear-gradient(90deg,#f7d774,#ffefb0);color:#3a1c71;border-radius:14px;padding:4px 8px;font-size:1.05rem;font-weight:700}
+.p{display:inline-block;background:#fff;color:#3a1c71;border-radius:30px;padding:0 16px;margin:6px;font-weight:700}
+button.c0{background:#c2185b}button.c1{background:#1565c0}button.c2{background:#b35400}button.c3{background:#6a1b9a}
+button.ok{background:#1b8a3a}button.no{background:#b71c1c}
+button.dim{opacity:.55}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<p style="text-align:center"><a href="privacy.html" style="color:#fff">پرائیویسی پالیسی</a></p>
+<script>
+// Each question: [question, correct answer, wrong, wrong, wrong, reference]
+const DATA={
+"قرآنِ مجید":[
+["قرآنِ مجید میں کل کتنی سورتیں ہیں؟","114","110","120","104","مصحف"],
+["قرآن کی سب سے لمبی سورت کون سی ہے؟","البقرہ","آلِ عمران","النساء","یٰسین","مصحف"],
+["قرآن کی سب سے چھوٹی سورت کون سی ہے؟","الکوثر","الاخلاص","الناس","العصر","مصحف"],
+["پہلی وحی کس سورت کی ابتدائی آیات تھیں؟","العلق","الفاتحہ","المدثر","البقرہ","صحیح بخاری 3"],
+["کس سورت کے شروع میں بسم اللہ نہیں ہے؟","التوبہ","الانفال","النمل","یونس","مصحف"]],
+"ارکانِ اسلام":[
+["اسلام کے بنیادی ارکان کتنے ہیں؟","پانچ","چار","چھ","سات","صحیح بخاری 8"],
+["دن رات میں کتنی نمازیں فرض ہیں؟","پانچ","تین","چار","چھ","صحیح بخاری 46"],
+["فرض روزے کس مہینے میں رکھے جاتے ہیں؟","رمضان","شعبان","محرم","رجب","البقرہ 185"],
+["حج کس اسلامی مہینے میں ادا ہوتا ہے؟","ذوالحجہ","ذوالقعدہ","شوال","ربیع الاول","البقرہ 197"],
+["مسلمان نماز میں کس طرف رخ کرتے ہیں؟","خانہ کعبہ","مسجدِ نبوی","مسجدِ اقصیٰ","کوہِ طور","البقرہ 144"]],
+"انبیائے کرام":[
+["سب سے پہلے نبی کون ہیں؟","حضرت آدمؑ","حضرت نوحؑ","حضرت ابراہیمؑ","حضرت ادریسؑ","البقرہ 31"],
+["کشتی بنانے کا حکم کس نبی کو ہوا؟","حضرت نوحؑ","حضرت ہودؑ","حضرت لوطؑ","حضرت صالحؑ","ہود 37"],
+["کس نبی کو مچھلی نے نگل لیا تھا؟","حضرت یونسؑ","حضرت یوسفؑ","حضرت ایوبؑ","حضرت الیاسؑ","الصافات 142"],
+["کلیم اللہ کس نبی کا لقب ہے؟","حضرت موسیٰؑ","حضرت عیسیٰؑ","حضرت داؤدؑ","حضرت ابراہیمؑ","النساء 164"],
+["حضرت ابراہیمؑ کے ساتھ خانہ کعبہ کی بنیادیں کس نے اٹھائیں؟","حضرت اسماعیلؑ","حضرت اسحاقؑ","حضرت یعقوبؑ","حضرت لوطؑ","البقرہ 127"]],
+"سیرتِ نبوی ﷺ":[
+["نبی کریم ﷺ کس شہر میں پیدا ہوئے؟","مکہ مکرمہ","مدینہ منورہ","طائف","یروشلم","سیرت ابن ہشام"],
+["آپ ﷺ کی والدہ کا نام کیا تھا؟","حضرت آمنہ","حضرت حلیمہ","حضرت خدیجہ","حضرت فاطمہ","سیرت ابن ہشام"],
+["پہلی وحی کس غار میں نازل ہوئی؟","غارِ حرا","غارِ ثور","غارِ کہف","غارِ احد","صحیح بخاری 3"],
+["آپ ﷺ نے مکہ سے کس شہر کی طرف ہجرت فرمائی؟","مدینہ منورہ","طائف","حبشہ","شام","صحیح بخاری"],
+["ہجرت کے سفر میں آپ ﷺ کے ساتھی کون تھے؟","حضرت ابوبکرؓ","حضرت عمرؓ","حضرت عثمانؓ","حضرت علیؓ","التوبہ 40"]]};
+const app=document.getElementById('app');
+let actx;
+// short tone, then the recorded line
+const voices={sahi:new Audio('sahi.mp3'),galat:new Audio('galat.mp3')};
+let timer;
+function sound(ok){
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+  (ok?[660,880,1175]:[300,200]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.15;
+   o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(ok?.25:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+   o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.2)});
+ }catch(e){}
+ const v=voices[ok?'sahi':'galat'];
+ Object.values(voices).forEach(x=>x.pause());
+ clearTimeout(timer);
+ timer=setTimeout(()=>{v.currentTime=0;v.play().catch(()=>{})},450);
+}
+
+let s={cat:null,i:0,score:0,opts:null,pick:null};
+let total=0;try{total=+localStorage.getItem('points')||0}catch(e){}
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;app.appendChild(e);return e}
+function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b}
+function go(cat){s={cat,i:0,score:0,opts:null,pick:null};draw()}
+function draw(){
+ app.textContent='';
+ el('div','اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَّعَلٰى اٰلِ مُحَمَّدٍ','d');
+ el('h1','✨ نورِ علم ✨');
+ el('span','⭐ کل پوائنٹس: '+total,'p');
+ if(!s.cat){el('div','قسم منتخب کریں');Object.keys(DATA).forEach((c,n)=>btn(['📖 ','🕋 ','🌙 ','🌹 '][n]+c,()=>go(c),'c'+n));return}
+ const list=DATA[s.cat];
+ if(s.i>=list.length){el('div','🏆 صحیح جواب: '+s.score+' / '+list.length+' — پوائنٹس: '+s.score*10,'q');btn('دوبارہ کھیلیں',()=>go(s.cat));btn('دوسری قسم',()=>go(null));return}
+ const q=list[s.i];
+ if(!s.opts)s.opts=mix(q.slice(1,5));
+ el('small',s.cat+' — سوال '+(s.i+1)+' / '+list.length);
+ el('div',q[0],'q');
+ s.opts.forEach((o,n)=>{
+  const cls=s.pick===null?'':o===q[1]?'ok':o===s.pick?'no':'dim';
+  btn(o,()=>{if(s.pick!==null)return;s.pick=o;sound(o===q[1]);if(o===q[1]){s.score++;total+=10;try{localStorage.setItem('points',total)}catch(e){}}draw()},s.pick===null?'c'+n:cls)});
+ if(s.pick!==null){el('div',s.pick===q[1]?'🎉 ماشاء اللہ! +10 پوائنٹس':'❌ غلط جواب، کوئی پوائنٹ نہیں','p');el('div','حوالہ: '+q[5]);btn('آگے',()=>{s.i++;s.opts=null;s.pick=null;draw()})}
+}
+window.claude?.hot?.snapshot(()=>s);
+const start=d=>{if(d&&'cat' in d)s=d;draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
