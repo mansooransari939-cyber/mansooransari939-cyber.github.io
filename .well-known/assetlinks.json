@@ -1,1 +1,8 @@
-
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.mansoorahmedb.nooreilm",
+    "sha256_cert_fingerprints": ["51:8E:8D:1B:EF:75:85:91:79:56:2C:87:62:34:5D:4D:4A:08:6A:03:25:8E:E4:A9:7C:30:FF:91:99:58:45:3C"]
+  }
+}]
