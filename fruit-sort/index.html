@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fruit Sort</title>
+<meta name="claude:search" content="A fruit sorting puzzle with 100 levels. Move fruits between glass tubes until each tube holds one kind. Has hints, undo, level select and a volume slider.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#3a1670">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:#3a1670}
+body{margin:0;min-height:100vh;background:linear-gradient(165deg,#3a1670,#a3246f 55%,#e2682c);color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none}
+main{max-width:440px;margin:auto;padding:12px 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,select{background:#0004;color:#fff;border:2px solid #fff5;border-radius:12px;padding:9px 12px;font:700 15px system-ui}
+select option{background:#3a1670}
+button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible{outline:3px solid #ffe14d}
+#msg{min-height:1.5em;margin:10px;font-weight:700}
+#board{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 14px;padding:34px 0}
+.tube{width:50px;height:184px;padding:0 0 4px;border:3px solid #fffc;border-top:0;border-radius:0 0 25px 25px;background:#ffffff1f;box-shadow:0 8px 16px #0005;display:flex;flex-direction:column-reverse;align-items:center}
+.tube.sel{border-color:#ffe14d}
+.tube.sel b:last-child{transform:translateY(-30px)}
+.tube.hint{box-shadow:0 0 0 4px #5dff8a,0 0 18px #5dff8a}
+b{flex:none;width:42px;height:42px;margin-top:1px;border-radius:50%;font:28px/42px system-ui;transition:transform .15s}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#next{background:#ffe14d;color:#3a1670}
+label{display:block;margin:16px}input{vertical-align:middle;width:60%}
+</style></head><body><main>
+<header><select id="lv" aria-label="Level"></select><strong>Fruit Sort</strong><button id="restart">Restart</button></header>
+<div id="msg" aria-live="polite"></div>
+<div id="board"></div>
+<nav><button id="undo">Undo</button><button id="hint">Hint</button><button id="add">Add tube</button><button id="next" hidden>Next level</button></nav>
+<label>Volume <input id="vol" type="range" min="0" max="100"></label>
+</main><script>
+const FR=[['🍓','#ffb3c1'],['🍊','#ffd8a8'],['🍋','#fff3a3'],['🍏','#c3f0a8'],['🍇','#d8c2ff'],['🫐','#a9d4ff'],['🥝','#d9c7a0']];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let top_=Math.min(100,load('fs-max',1)),level=top_,vol=load('fs-vol',70),tubes,start,hist,sel=null,extra,busy=false,hint=[],ac;
+const done=t=>!t.length||(t.length===4&&t.every(c=>c===t[0]));
+const can=(a,b,T)=>a!==b&&T[a].length>0&&T[b].length<4&&(!T[b].length||T[b].at(-1)===T[a].at(-1));
+function pour(a,b,T){const c=T[a].at(-1);let n=0;while(T[a].length&&T[a].at(-1)===c&&T[b].length<4){T[b].push(T[a].pop());n++}return n}
+function solve(T){
+  const seen=new Set(),path=[];let n=0;
+  function go(S){
+    if(S.every(done))return true;
+    const k=S.map(t=>t.join('')).sort().join('|');
+    if(seen.has(k)||++n>30000)return false;seen.add(k);
+    for(let a=0;a<S.length;a++)for(let b=0;b<S.length;b++){
+      if(!can(a,b,S)||done(S[a])||(!S[b].length&&S[a].every(c=>c===S[a][0])))continue;
+      const C=S.map(t=>t.slice());pour(a,b,C);path.push([a,b]);
+      if(go(C))return true;path.pop();
+    }
+    return false;
+  }
+  return go(T)?path:null;
+}
+function make(lv){
+  const n=Math.min(7,3+Math.floor((lv-1)/8));let s=lv*9973+7;
+  const r=()=>(s=(s*48271)%2147483647)/2147483647;
+  for(;;){
+    const p=[];for(let c=0;c<n;c++)p.push(c,c,c,c);
+    for(let i=p.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+    const T=[];for(let i=0;i<n;i++)T.push(p.slice(i*4,i*4+4));
+    if(T.some(done))continue;T.push([],[]);
+    if(solve(T))return T;
+  }
+}
+function beep(f,d=.12,t=0){
+  if(!vol)return;
+  try{ac=ac||new AudioContext();ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+    o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.6,s+d);
+    g.gain.setValueAtTime(vol/250,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}
+}
+function menu(){$('lv').innerHTML='';for(let i=1;i<=top_;i++)$('lv').add(new Option('Level '+i,i));$('lv').value=level}
+function begin(){start=make(level);menu();restart()}
+function restart(){tubes=start.map(t=>t.slice());hist=[];sel=null;hint=[];extra=false;draw()}
+function draw(){
+  const win=tubes.every(done);
+  $('msg').textContent=win?(level===100?'All 100 levels complete!':'Well done!'):'';
+  $('next').hidden=!win||level===100;
+  $('undo').disabled=win||!hist.length;$('hint').disabled=win;$('add').disabled=win||extra;
+  $('board').innerHTML='';
+  tubes.forEach((t,i)=>{
+    const e=document.createElement('button');
+    e.className='tube'+(sel===i?' sel':'')+(hint.includes(i)?' hint':'');
+    e.setAttribute('aria-label','Tube '+(i+1)+': '+(t.map(c=>FR[c][0]).join(' ')||'empty'));
+    t.forEach(c=>{const f=document.createElement('b');f.textContent=FR[c][0];f.style.background=FR[c][1];e.appendChild(f)});
+    e.onclick=()=>tap(i);$('board').appendChild(e);
+  });
+}
+async function move(a,b){
+  busy=true;hint=[];
+  const next=tubes.map(t=>t.slice()),n=pour(a,b,next),els=$('board').children,A=els[a],B=els[b];
+  const to=B.getBoundingClientRect();
+  const fly=[...A.children].slice(-n).reverse().map((f,k)=>{
+    const r=f.getBoundingClientRect(),x=to.left+4-r.left,y=to.bottom-7-(tubes[b].length+k+1)*43-r.top,up=Math.min(to.top,A.getBoundingClientRect().top)-46-r.top;
+    f.style.position='relative';f.style.zIndex=2;
+    setTimeout(()=>beep(420+k*90),k*90+350);
+    return f.animate([{transform:getComputedStyle(f).transform},{transform:`translate(0,${up}px)`},{transform:`translate(${x}px,${up}px) rotate(180deg)`},{transform:`translate(${x}px,${y}px) rotate(360deg)`}],{duration:450,delay:k*90,fill:'forwards',easing:'ease-in-out'}).finished;
+  });
+  await Promise.all(fly);
+  hist.push(tubes);tubes=next;sel=null;busy=false;
+  if(tubes.every(done)){[523,659,784,1047].forEach((f,k)=>beep(f/1.4,.25,k*.13));top_=Math.max(top_,Math.min(100,level+1));save('fs-max',top_);menu()}
+  draw();
+}
+function tap(i){
+  if(busy||tubes.every(done))return;
+  if(sel===null){if(tubes[i].length){sel=i;beep(300,.07)}}
+  else if(can(sel,i,tubes))return move(sel,i);
+  else sel=i!==sel&&tubes[i].length?i:null;
+  draw();
+}
+$('undo').onclick=()=>{if(busy)return;tubes=hist.pop();sel=null;hint=[];draw()};
+$('restart').onclick=()=>{if(!busy)restart()};
+$('add').onclick=()=>{if(busy)return;extra=true;tubes.push([]);hist.forEach(h=>h.push([]));hint=[];draw()};
+$('hint').onclick=()=>{if(busy)return;const p=solve(tubes);sel=null;hint=p?p[0]:[];draw();
+  $('msg').textContent=p?'Move from tube '+(p[0][0]+1)+' to tube '+(p[0][1]+1):'No hint here. Try Undo or Add tube.'};
+$('next').onclick=()=>{level++;begin()};
+$('lv').onchange=e=>{if(busy)return menu();level=+e.target.value;begin()};
+$('vol').value=vol;$('vol').oninput=e=>{vol=+e.target.value;save('fs-vol',vol)};
+$('vol').onchange=()=>beep(500);
+begin();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

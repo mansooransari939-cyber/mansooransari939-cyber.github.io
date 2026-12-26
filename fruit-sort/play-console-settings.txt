@@ -1,0 +1,22 @@
+STORE LISTING
+App name: Fruit Sort: Puzzle Game
+Short description: Sort juicy fruits into tubes. 100 puzzle levels with hints.
+Full description: Move fruits between tubes until each tube holds one kind. 100 levels, hints, undo, extra tube, volume control and smooth animations.
+Icon: icon-512.png   Feature graphic: feature-graphic.png   Screenshots: take at least 2 on your phone
+Type: Game   Category: Puzzle   Price: Free
+
+APP CONTENT
+Privacy policy: https://USERNAME.github.io/privacy.html
+Ads: No     In-app purchases: No
+App access: All functionality available without login
+Content rating: Game; answer No to violence, sexual content, gambling, user interaction
+Data safety: No data collected or shared by the app
+Target audience: 13 and over (if you aim at children, Families rules apply)
+News / health / financial features: None
+
+PWABUILDER
+Package ID: io.github.USERNAME.fruitsort
+Keep the signing key and password safe.
+
+RELEASE
+Closed testing: 15-20 testers (new personal accounts need 12 for 14 days), then apply for production.
