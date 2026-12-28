@@ -1,109 +1,443 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#fbf3e4">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3a1c71">
-<title>نورِ علم - اسلامی کوئز</title>
-<meta name="claude:search" content="An Urdu Islamic quiz game. The player picks a category (Quran, pillars of Islam, prophets, Seerat), answers multiple-choice questions and sees a score. Right-to-left, green and gold look. Noor-e-Ilm demo.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Arrow Puzzle Shapes</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#3a1c71,#0f7b6c 55%,#d76d77) fixed;color:#fdf8ea;font-family:'Noto Nastaliq Urdu',serif;line-height:2.4;min-height:100vh}
-main{max-width:480px;margin:auto;padding:20px 16px;text-align:center}
-h1{color:#e8c46a;margin:0 0 8px;font-size:2rem}
-button{display:block;width:100%;margin:10px 0;padding:8px 14px;border:2px solid #fff5;border-radius:16px;background:#14503f;box-shadow:0 4px 10px #0004;color:inherit;font:inherit;font-size:1.1rem;cursor:pointer}
-button.ok{background:#2e9e5b;border-color:#fff}
-button.no{background:#b3402f;border-color:#fff}
-.q{background:#fdf8ea;color:#0d3b2e;border-radius:16px;padding:12px;font-size:1.25rem}
-small{color:#cfe3da}
-.d{background:linear-gradient(90deg,#f7d774,#ffefb0);color:#3a1c71;border-radius:14px;padding:4px 8px;font-size:1.05rem;font-weight:700}
-.p{display:inline-block;background:#fff;color:#3a1c71;border-radius:30px;padding:0 16px;margin:6px;font-weight:700}
-button.c0{background:#c2185b}button.c1{background:#1565c0}button.c2{background:#b35400}button.c3{background:#6a1b9a}
-button.ok{background:#1b8a3a}button.no{background:#b71c1c}
-button.dim{opacity:.55}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;background:#fbf3e4;color:#4a3216}
+#app{height:100%;display:flex;flex-direction:column}
+#top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 4px;gap:8px}
+#pwrap{flex:1;max-width:46%;height:12px;margin:0 8px;border-radius:999px;background:#e6d5b8;box-shadow:inset 0 1px 3px rgba(0,0,0,.2);overflow:hidden}
+#pfill{height:100%;width:0;border-radius:999px;background:linear-gradient(#6fe08a,#2fb360);transition:width .3s}
+.pill{padding:8px 16px;border-radius:999px;font-weight:800;background:#fff;box-shadow:0 2px 8px rgba(74,50,22,.12);white-space:nowrap}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bar{display:flex;justify-content:space-evenly;align-items:center;padding:10px 10px 22px}
+.b3{width:72px;height:72px;border:none;border-radius:50%;font-size:26px;cursor:pointer;position:relative;background:#fff;box-shadow:0 3px 10px rgba(74,50,22,.18);transition:transform .08s}
+.b3:active{transform:scale(.94)}
+.b3 small{position:absolute;top:-4px;right:-4px;background:#ff3b30;color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;line-height:22px;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(60,35,10,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.ov.on{display:flex}
+.card{background:#fffdf7;border-radius:24px;padding:22px;width:100%;max-width:380px;max-height:86%;overflow:auto;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.card h2{font-size:24px;margin-bottom:10px}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0 18px;color:#f5b700;text-shadow:0 2px 0 #c98a00}
+.stars .off{color:#d8cbb4;text-shadow:none}
+.go{display:inline-block;margin:4px;padding:13px 24px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;background:#2fb360}
+.go.alt{background:#4a8ee8}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.lb{padding:10px 0;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#f1e6d2;color:#4a3216}
+.lb.lock{opacity:.4}
+.lb.done{background:#2fb360;color:#fff}
 </style>
 </head>
 <body>
-<main id="app"></main>
-<p style="text-align:center"><a href="privacy.html" style="color:#fff">پرائیویسی پالیسی</a></p>
+<div id="app">
+  <div id="top">
+    <div class="pill" id="lvl">Level 1</div>
+    <div id="pwrap"><div id="pfill"></div></div>
+    <div class="pill" id="hearts"></div>
+  </div>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div id="bar">
+    <button class="b3" id="bHint" aria-label="Hint">💡<small id="hc">1</small></button>
+    <button class="b3" id="bRst" aria-label="Restart">↻</button>
+    <button class="b3" id="bMenu" aria-label="Levels">▦</button>
+  </div>
+</div>
+<div class="ov" id="ovWin"><div class="card"><div class="stars" id="stars"></div><button class="go" id="bNext">➜</button></div></div>
+<div class="ov" id="ovFail"><div class="card"><h2>💔</h2><button class="go alt" id="bRevive">📺</button><button class="go" id="bRetry">↻</button></div></div>
+<div class="ov" id="ovMenu"><div class="card"><h2>Levels</h2><div class="grid" id="grid"></div></div></div>
+
 <script>
-// Each question: [question, correct answer, wrong, wrong, wrong, reference]
-const DATA={
-"قرآنِ مجید":[
-["قرآنِ مجید میں کل کتنی سورتیں ہیں؟","114","110","120","104","مصحف"],
-["قرآن کی سب سے لمبی سورت کون سی ہے؟","البقرہ","آلِ عمران","النساء","یٰسین","مصحف"],
-["قرآن کی سب سے چھوٹی سورت کون سی ہے؟","الکوثر","الاخلاص","الناس","العصر","مصحف"],
-["پہلی وحی کس سورت کی ابتدائی آیات تھیں؟","العلق","الفاتحہ","المدثر","البقرہ","صحیح بخاری 3"],
-["کس سورت کے شروع میں بسم اللہ نہیں ہے؟","التوبہ","الانفال","النمل","یونس","مصحف"]],
-"ارکانِ اسلام":[
-["اسلام کے بنیادی ارکان کتنے ہیں؟","پانچ","چار","چھ","سات","صحیح بخاری 8"],
-["دن رات میں کتنی نمازیں فرض ہیں؟","پانچ","تین","چار","چھ","صحیح بخاری 46"],
-["فرض روزے کس مہینے میں رکھے جاتے ہیں؟","رمضان","شعبان","محرم","رجب","البقرہ 185"],
-["حج کس اسلامی مہینے میں ادا ہوتا ہے؟","ذوالحجہ","ذوالقعدہ","شوال","ربیع الاول","البقرہ 197"],
-["مسلمان نماز میں کس طرف رخ کرتے ہیں؟","خانہ کعبہ","مسجدِ نبوی","مسجدِ اقصیٰ","کوہِ طور","البقرہ 144"]],
-"انبیائے کرام":[
-["سب سے پہلے نبی کون ہیں؟","حضرت آدمؑ","حضرت نوحؑ","حضرت ابراہیمؑ","حضرت ادریسؑ","البقرہ 31"],
-["کشتی بنانے کا حکم کس نبی کو ہوا؟","حضرت نوحؑ","حضرت ہودؑ","حضرت لوطؑ","حضرت صالحؑ","ہود 37"],
-["کس نبی کو مچھلی نے نگل لیا تھا؟","حضرت یونسؑ","حضرت یوسفؑ","حضرت ایوبؑ","حضرت الیاسؑ","الصافات 142"],
-["کلیم اللہ کس نبی کا لقب ہے؟","حضرت موسیٰؑ","حضرت عیسیٰؑ","حضرت داؤدؑ","حضرت ابراہیمؑ","النساء 164"],
-["حضرت ابراہیمؑ کے ساتھ خانہ کعبہ کی بنیادیں کس نے اٹھائیں؟","حضرت اسماعیلؑ","حضرت اسحاقؑ","حضرت یعقوبؑ","حضرت لوطؑ","البقرہ 127"]],
-"سیرتِ نبوی ﷺ":[
-["نبی کریم ﷺ کس شہر میں پیدا ہوئے؟","مکہ مکرمہ","مدینہ منورہ","طائف","یروشلم","سیرت ابن ہشام"],
-["آپ ﷺ کی والدہ کا نام کیا تھا؟","حضرت آمنہ","حضرت حلیمہ","حضرت خدیجہ","حضرت فاطمہ","سیرت ابن ہشام"],
-["پہلی وحی کس غار میں نازل ہوئی؟","غارِ حرا","غارِ ثور","غارِ کہف","غارِ احد","صحیح بخاری 3"],
-["آپ ﷺ نے مکہ سے کس شہر کی طرف ہجرت فرمائی؟","مدینہ منورہ","طائف","حبشہ","شام","صحیح بخاری"],
-["ہجرت کے سفر میں آپ ﷺ کے ساتھی کون تھے؟","حضرت ابوبکرؓ","حضرت عمرؓ","حضرت عثمانؓ","حضرت علیؓ","التوبہ 40"]]};
-const MORE={"قرآنِ مجید": [["قرآنِ مجید کس زبان میں نازل ہوا؟", "عربی", "عبرانی", "فارسی", "سریانی", "یوسف 2"], ["قرآنِ مجید کس نبی پر نازل ہوا؟", "حضرت محمد ﷺ", "حضرت موسیٰؑ", "حضرت عیسیٰؑ", "حضرت داؤدؑ", "محمد 2"], ["آیت الکرسی کس سورت میں ہے؟", "البقرہ", "آلِ عمران", "النساء", "المائدہ", "البقرہ 255"], ["قرآنِ مجید کی پہلی سورت کون سی ہے؟", "الفاتحہ", "البقرہ", "العلق", "الناس", "مصحف"], ["قرآنِ مجید کی آخری سورت کون سی ہے؟", "الناس", "الفلق", "الاخلاص", "النصر", "مصحف"], ["سورۃ الفاتحہ میں کتنی آیات ہیں؟", "7", "5", "6", "8", "الحجر 87"], ["کون سی سورت ایک تہائی قرآن کے برابر بتائی گئی ہے؟", "الاخلاص", "الفلق", "الکوثر", "العصر", "صحیح بخاری 5015"], ["قرآنِ مجید کس رات میں نازل ہوا؟", "لیلۃ القدر", "شبِ معراج", "شبِ عید", "شبِ عرفہ", "القدر 1"], ["وحی لانے والے فرشتے کون ہیں؟", "حضرت جبرائیلؑ", "حضرت میکائیلؑ", "حضرت اسرافیلؑ", "حضرت عزرائیلؑ", "البقرہ 97"], ["کس سورت میں بسم اللہ دو مرتبہ آتی ہے؟", "النمل", "التوبہ", "ہود", "یٰسین", "النمل 30"], ["قرآن میں کس خاتون کا نام لے کر ذکر ہے؟", "حضرت مریمؑ", "حضرت ہاجرہ", "حضرت خدیجہ", "حضرت حوا", "مریم 16"], ["قرآن میں کس صحابی کا نام آیا ہے؟", "حضرت زیدؓ", "حضرت ابوبکرؓ", "حضرت عمرؓ", "حضرت علیؓ", "الاحزاب 37"], ["شہد کی مکھی کے نام پر کون سی سورت ہے؟", "النحل", "النمل", "العنکبوت", "الفیل", "النحل 68"], ["مکڑی کے نام پر کون سی سورت ہے؟", "العنکبوت", "النمل", "النحل", "العادیات", "العنکبوت 41"], ["سورۃ الکوثر میں کتنی آیات ہیں؟", "3", "4", "5", "6", "مصحف"]], "ارکانِ اسلام": [["اسلام کا پہلا رکن کون سا ہے؟", "کلمہ شہادت", "نماز", "روزہ", "زکوٰۃ", "صحیح بخاری 8"], ["فجر کی فرض رکعتیں کتنی ہیں؟", "دو", "تین", "چار", "ایک", "متفقہ مسئلہ"], ["ظہر کی فرض رکعتیں کتنی ہیں؟", "چار", "دو", "تین", "چھ", "متفقہ مسئلہ"], ["مغرب کی فرض رکعتیں کتنی ہیں؟", "تین", "دو", "چار", "پانچ", "متفقہ مسئلہ"], ["عصر کی فرض رکعتیں کتنی ہیں؟", "چار", "دو", "تین", "آٹھ", "متفقہ مسئلہ"], ["نماز سے پہلے طہارت کے لیے کیا کیا جاتا ہے؟", "وضو", "اعتکاف", "احرام", "سعی", "المائدہ 6"], ["پانی نہ ملے تو طہارت کیسے حاصل کی جاتی ہے؟", "تیمم", "مسواک", "طواف", "اذان", "المائدہ 6"], ["نقد مال پر زکوٰۃ کی شرح کیا ہے؟", "ڈھائی فیصد", "پانچ فیصد", "دس فیصد", "ایک فیصد", "سنن ابی داؤد 1573"], ["رمضان کے بعد کون سی عید ہوتی ہے؟", "عید الفطر", "عید الاضحیٰ", "عاشورہ", "شبِ برات", "متفقہ مسئلہ"], ["دس ذوالحجہ کو کون سی عید ہوتی ہے؟", "عید الاضحیٰ", "عید الفطر", "یومِ عرفہ", "عاشورہ", "متفقہ مسئلہ"], ["حج کا سب سے بڑا رکن کون سا ہے؟", "وقوفِ عرفہ", "قربانی", "حلق", "رمی", "جامع ترمذی 889"], ["ایک طواف میں کتنے چکر ہوتے ہیں؟", "سات", "پانچ", "تین", "نو", "صحیح بخاری"], ["صفا اور مروہ کے درمیان چلنے کو کیا کہتے ہیں؟", "سعی", "طواف", "رمی", "وقوف", "البقرہ 158"], ["\"الصلوٰۃ خیر من النوم\" کس اذان میں کہا جاتا ہے؟", "فجر", "ظہر", "مغرب", "عشاء", "سنن ابی داؤد 500"], ["رمضان میں صبح صادق سے پہلے کے کھانے کو کیا کہتے ہیں؟", "سحری", "افطاری", "ولیمہ", "عقیقہ", "صحیح بخاری 1923"]], "انبیائے کرام": [["آخری نبی کون ہیں؟", "حضرت محمد ﷺ", "حضرت عیسیٰؑ", "حضرت موسیٰؑ", "حضرت یحییٰؑ", "الاحزاب 40"], ["خلیل اللہ کس نبی کا لقب ہے؟", "حضرت ابراہیمؑ", "حضرت موسیٰؑ", "حضرت نوحؑ", "حضرت آدمؑ", "النساء 125"], ["کس نبی کے لیے لوہا نرم کر دیا گیا؟", "حضرت داؤدؑ", "حضرت نوحؑ", "حضرت یوسفؑ", "حضرت ہودؑ", "سبا 10"], ["کس نبی کو پرندوں کی بولی سکھائی گئی؟", "حضرت سلیمانؑ", "حضرت یونسؑ", "حضرت صالحؑ", "حضرت لوطؑ", "النمل 16"], ["کون سے نبی بغیر باپ کے پیدا ہوئے؟", "حضرت عیسیٰؑ", "حضرت یحییٰؑ", "حضرت اسحاقؑ", "حضرت اسماعیلؑ", "آل عمران 47"], ["بیماری پر صبر کے لیے کون سے نبی مشہور ہیں؟", "حضرت ایوبؑ", "حضرت ادریسؑ", "حضرت ہودؑ", "حضرت شعیبؑ", "ص 44"], ["بادشاہ کے خواب کی تعبیر کس نبی نے بتائی؟", "حضرت یوسفؑ", "حضرت یعقوبؑ", "حضرت داؤدؑ", "حضرت زکریاؑ", "یوسف 47"], ["اونٹنی کا معجزہ کس نبی کا تھا؟", "حضرت صالحؑ", "حضرت ہودؑ", "حضرت لوطؑ", "حضرت نوحؑ", "الاعراف 73"], ["قومِ عاد کی طرف کون سے نبی بھیجے گئے؟", "حضرت ہودؑ", "حضرت صالحؑ", "حضرت شعیبؑ", "حضرت لوطؑ", "الاعراف 65"], ["مدین والوں کی طرف کون سے نبی بھیجے گئے؟", "حضرت شعیبؑ", "حضرت ہودؑ", "حضرت صالحؑ", "حضرت یونسؑ", "الاعراف 85"], ["فرعون کی طرف کون سے نبی بھیجے گئے؟", "حضرت موسیٰؑ", "حضرت ابراہیمؑ", "حضرت عیسیٰؑ", "حضرت یوسفؑ", "طہ 24"], ["کس نبی کے لیے آگ ٹھنڈی ہو گئی؟", "حضرت ابراہیمؑ", "حضرت اسماعیلؑ", "حضرت موسیٰؑ", "حضرت الیاسؑ", "الانبیاء 69"], ["حضرت موسیٰؑ کے بھائی کون تھے؟", "حضرت ہارونؑ", "حضرت یوشعؑ", "حضرت خضرؑ", "حضرت شعیبؑ", "طہ 30"], ["حضرت زکریاؑ کے بیٹے کا نام کیا ہے؟", "حضرت یحییٰؑ", "حضرت عیسیٰؑ", "حضرت اسحاقؑ", "حضرت سلیمانؑ", "مریم 7"], ["حضرت یوسفؑ کے والد کون تھے؟", "حضرت یعقوبؑ", "حضرت اسحاقؑ", "حضرت ابراہیمؑ", "حضرت اسماعیلؑ", "یوسف"]], "سیرتِ نبوی ﷺ": [["آپ ﷺ کے والد کا نام کیا تھا؟", "حضرت عبداللہ", "حضرت ابو طالب", "حضرت عبدالمطلب", "حضرت عباس", "سیرت ابن ہشام"], ["آپ ﷺ کے دادا کا نام کیا تھا؟", "حضرت عبدالمطلب", "ہاشم", "ابو طالب", "عبد مناف", "سیرت ابن ہشام"], ["آپ ﷺ کی رضاعی والدہ کون تھیں؟", "حضرت حلیمہ سعدیہ", "حضرت آمنہ", "حضرت صفیہ", "حضرت فاطمہ", "سیرت ابن ہشام"], ["آپ ﷺ کی پہلی زوجہ کون تھیں؟", "حضرت خدیجہؓ", "حضرت عائشہؓ", "حضرت سودہؓ", "حضرت حفصہؓ", "سیرت ابن ہشام"], ["آپ ﷺ کا تعلق کس قبیلے سے تھا؟", "قریش", "اوس", "خزرج", "ثقیف", "صحیح مسلم 2276"], ["نبوت سے پہلے مکہ والے آپ ﷺ کو کیا کہتے تھے؟", "الامین", "الفاروق", "الغنی", "المرتضیٰ", "سیرت ابن ہشام"], ["اعلانِ نبوت کے وقت آپ ﷺ کی عمر کتنی تھی؟", "40 سال", "25 سال", "35 سال", "50 سال", "صحیح بخاری 3548"], ["وصال کے وقت آپ ﷺ کی عمر مبارک کتنی تھی؟", "63 سال", "55 سال", "60 سال", "70 سال", "صحیح بخاری 3536"], ["اسلام کے پہلے مؤذن کون تھے؟", "حضرت بلالؓ", "حضرت عمرؓ", "حضرت زیدؓ", "حضرت انسؓ", "صحیح بخاری 604"], ["غزوۂ بدر کس ہجری میں ہوا؟", "2 ہجری", "1 ہجری", "3 ہجری", "5 ہجری", "سیرت ابن ہشام"], ["مکہ کس ہجری میں فتح ہوا؟", "8 ہجری", "6 ہجری", "9 ہجری", "10 ہجری", "سیرت ابن ہشام"], ["ہجرت کے بعد سب سے پہلے کون سی مسجد تعمیر ہوئی؟", "مسجدِ قبا", "مسجدِ نبوی", "مسجدِ قبلتین", "مسجدِ جمعہ", "صحیح بخاری 3906"], ["دادا کے بعد آپ ﷺ کی کفالت کس نے کی؟", "حضرت ابو طالب", "حضرت عباس", "حضرت حمزہ", "ابو لہب", "سیرت ابن ہشام"], ["مدینہ منورہ کا پرانا نام کیا تھا؟", "یثرب", "بکہ", "طائف", "خیبر", "الاحزاب 13"], ["آپ ﷺ کا روضہ مبارک کس شہر میں ہے؟", "مدینہ منورہ", "مکہ مکرمہ", "طائف", "یروشلم", "متفقہ مسئلہ"]]};
-for(const k in MORE)DATA[k].push(...MORE[k]);
-const NEW={"صحابہ کرامؓ": [["صدیق کس صحابی کا لقب ہے؟", "حضرت ابوبکرؓ", "حضرت عمرؓ", "حضرت عثمانؓ", "حضرت علیؓ", "متفقہ تاریخ"], ["فاروق کس صحابی کا لقب ہے؟", "حضرت عمرؓ", "حضرت ابوبکرؓ", "حضرت علیؓ", "حضرت طلحہؓ", "متفقہ تاریخ"], ["ذوالنورین کس صحابی کا لقب ہے؟", "حضرت عثمانؓ", "حضرت عمرؓ", "حضرت زبیرؓ", "حضرت سعدؓ", "متفقہ تاریخ"], ["اسد اللہ (اللہ کا شیر) کن کو کہا جاتا ہے؟", "حضرت علیؓ", "حضرت انسؓ", "حضرت بلالؓ", "حضرت سلمانؓ", "متفقہ تاریخ"], ["سیف اللہ کس صحابی کا لقب ہے؟", "حضرت خالد بن ولیدؓ", "حضرت سعدؓ", "حضرت ابو عبیدہؓ", "حضرت مصعبؓ", "صحیح بخاری 3757"], ["پہلے خلیفہ کون تھے؟", "حضرت ابوبکرؓ", "حضرت عمرؓ", "حضرت عثمانؓ", "حضرت علیؓ", "متفقہ تاریخ"], ["دوسرے خلیفہ کون تھے؟", "حضرت عمرؓ", "حضرت ابوبکرؓ", "حضرت عثمانؓ", "حضرت علیؓ", "متفقہ تاریخ"], ["تیسرے خلیفہ کون تھے؟", "حضرت عثمانؓ", "حضرت علیؓ", "حضرت عمرؓ", "حضرت حسنؓ", "متفقہ تاریخ"], ["چوتھے خلیفہ کون تھے؟", "حضرت علیؓ", "حضرت عثمانؓ", "حضرت معاویہؓ", "حضرت زبیرؓ", "متفقہ تاریخ"], ["امین الامت کس صحابی کو کہا گیا؟", "حضرت ابو عبیدہؓ", "حضرت ابو ہریرہؓ", "حضرت ابو ذرؓ", "حضرت ابو دجانہؓ", "صحیح بخاری 3744"], ["خندق کھودنے کا مشورہ کس نے دیا؟", "حضرت سلمان فارسیؓ", "حضرت صہیبؓ", "حضرت بلالؓ", "حضرت عمارؓ", "سیرت ابن ہشام"], ["شہداء کے سردار کن کو کہا جاتا ہے؟", "حضرت حمزہؓ", "حضرت خبابؓ", "حضرت یاسرؓ", "حضرت انسؓ", "مستدرک حاکم"], ["سب سے زیادہ احادیث کس صحابی نے روایت کیں؟", "حضرت ابو ہریرہؓ", "حضرت ابوبکرؓ", "حضرت بلالؓ", "حضرت حذیفہؓ", "متفقہ تاریخ"], ["دس سال تک آپ ﷺ کی خدمت کرنے والے صحابی کون تھے؟", "حضرت انسؓ", "حضرت زبیرؓ", "حضرت طلحہؓ", "حضرت معاذؓ", "صحیح بخاری 6038"], ["کاتبِ وحی میں کون شامل تھے؟", "حضرت زید بن ثابتؓ", "حضرت بلالؓ", "حضرت صہیبؓ", "حضرت حمزہؓ", "صحیح بخاری 4986"], ["ہجرت کی رات آپ ﷺ کے بستر پر کون لیٹے؟", "حضرت علیؓ", "حضرت ابوبکرؓ", "حضرت زیدؓ", "حضرت عمرؓ", "سیرت ابن ہشام"], ["مدینہ میں پہلے معلمِ اسلام بنا کر کسے بھیجا گیا؟", "حضرت مصعب بن عمیرؓ", "حضرت خالدؓ", "حضرت ابو سفیانؓ", "حضرت عباسؓ", "سیرت ابن ہشام"], ["ابو تراب کس کی کنیت ہے؟", "حضرت علیؓ", "حضرت عمرؓ", "حضرت سعدؓ", "حضرت انسؓ", "صحیح بخاری 441"], ["قرآن کو ایک مصحف پر امت کو کس خلیفہ نے جمع کیا؟", "حضرت عثمانؓ", "حضرت علیؓ", "حضرت عمرؓ", "حضرت حسنؓ", "صحیح بخاری 4987"], ["ہجری کیلنڈر کس خلیفہ کے دور میں شروع ہوا؟", "حضرت عمرؓ", "حضرت ابوبکرؓ", "حضرت عثمانؓ", "حضرت علیؓ", "متفقہ تاریخ"]], "عقائد و ایمان": [["ایمان کے بنیادی ارکان کتنے ہیں؟", "چھ", "چار", "پانچ", "سات", "صحیح مسلم 8"], ["اللہ کو ایک ماننا کیا کہلاتا ہے؟", "توحید", "رسالت", "آخرت", "تقدیر", "الاخلاص 1"], ["فرشتے کس چیز سے پیدا کیے گئے؟", "نور", "آگ", "مٹی", "پانی", "صحیح مسلم 2996"], ["جنات کس چیز سے پیدا کیے گئے؟", "آگ", "نور", "مٹی", "ہوا", "الرحمٰن 15"], ["انسان کو کس چیز سے پیدا کیا گیا؟", "مٹی", "نور", "آگ", "ہوا", "المومنون 12"], ["حضرت موسیٰؑ کو کون سی کتاب دی گئی؟", "تورات", "زبور", "انجیل", "قرآن", "المائدہ 44"], ["حضرت داؤدؑ کو کون سی کتاب دی گئی؟", "زبور", "تورات", "انجیل", "صحیفے", "النساء 163"], ["حضرت عیسیٰؑ کو کون سی کتاب دی گئی؟", "انجیل", "تورات", "زبور", "قرآن", "المائدہ 46"], ["صور کون سے فرشتے پھونکیں گے؟", "حضرت اسرافیلؑ", "حضرت جبرائیلؑ", "حضرت میکائیلؑ", "ملک الموت", "مشہور قول"], ["روح قبض کرنے والے کو قرآن میں کیا کہا گیا؟", "ملک الموت", "رضوان", "مالک", "میکائیل", "السجدہ 11"], ["جہنم کے نگران فرشتے کا نام کیا ہے؟", "مالک", "رضوان", "منکر", "نکیر", "الزخرف 77"], ["اعمال لکھنے والے فرشتوں کو کیا کہتے ہیں؟", "کراماً کاتبین", "منکر نکیر", "حملۃ العرش", "مقربین", "الانفطار 11"], ["مرنے کے بعد دوبارہ اٹھائے جانے پر ایمان کیا ہے؟", "آخرت پر ایمان", "توحید", "رسالت", "کتابوں پر ایمان", "البقرہ 4"], ["ختمِ نبوت کا مطلب کیا ہے؟", "محمد ﷺ آخری نبی ہیں", "ہر دور میں نیا نبی آئے گا", "نبی صرف عرب میں آئے", "صرف چار نبی آئے", "الاحزاب 40"], ["سب سے بڑا گناہ کون سا ہے؟", "شرک", "غیبت", "سستی", "فضول خرچی", "النساء 48"], ["ایمان کی شاخوں میں سے ایک کون سی ہے؟", "حیا", "تکبر", "حسد", "بخل", "صحیح بخاری 9"], ["اعمال کا دارومدار کس پر ہے؟", "نیت", "دولت", "شہرت", "طاقت", "صحیح بخاری 1"], ["قیامت کے دن اعمال کس پر تولے جائیں گے؟", "میزان", "عرش", "کرسی", "لوح", "الانبیاء 47"], ["اللہ کے اچھے ناموں کو کیا کہتے ہیں؟", "اسماء الحسنیٰ", "کلمات", "آیات", "اذکار", "الاعراف 180"], ["لوحِ محفوظ میں کیا محفوظ ہے؟", "قرآنِ مجید", "صرف تاریخ", "صرف نقشے", "کچھ نہیں", "البروج 22"]], "دعائیں اور آداب": [["کھانا شروع کرنے سے پہلے کیا پڑھتے ہیں؟", "بسم اللہ", "الحمد للہ", "اللہ اکبر", "استغفر اللہ", "صحیح بخاری 5376"], ["کھانے کے بعد کیا کہنا چاہیے؟", "الحمد للہ", "انا للہ", "ماشاء اللہ", "سبحان اللہ", "صحیح مسلم 2734"], ["چھینک آنے پر کیا کہتے ہیں؟", "الحمد للہ", "بسم اللہ", "اللہ اکبر", "استغفر اللہ", "صحیح بخاری 6224"], ["چھینک پر الحمد للہ سن کر کیا کہتے ہیں؟", "یرحمک اللہ", "جزاک اللہ", "بارک اللہ", "فی امان اللہ", "صحیح بخاری 6224"], ["ملاقات کے وقت کیا کہتے ہیں؟", "السلام علیکم", "خدا حافظ", "شب بخیر", "جزاک اللہ", "النور 27"], ["سلام کا جواب کیا ہے؟", "وعلیکم السلام", "یرحمک اللہ", "آمین", "ماشاء اللہ", "النساء 86"], ["مصیبت کی خبر پر کیا پڑھتے ہیں؟", "انا للہ وانا الیہ راجعون", "سبحان اللہ", "اللہ اکبر", "ماشاء اللہ", "البقرہ 156"], ["آئندہ کام کا ارادہ ظاہر کرتے وقت کیا کہتے ہیں؟", "ان شاء اللہ", "ما شاء اللہ", "الحمد للہ", "استغفر اللہ", "الکہف 24"], ["شکریہ ادا کرتے وقت کون سی دعا دیتے ہیں؟", "جزاک اللہ خیراً", "انا للہ", "نعوذ باللہ", "اللہ اکبر", "جامع ترمذی 2035"], ["علم میں اضافے کی قرآنی دعا کون سی ہے؟", "رب زدنی علماً", "رب ارحمہما", "رب اغفر لی", "حسبنا اللہ", "طہ 114"], ["والدین کے لیے قرآنی دعا کون سی ہے؟", "رب ارحمہما کما ربیانی صغیراً", "رب زدنی علماً", "رب اشرح لی صدری", "حسبنا اللہ", "بنی اسرائیل 24"], ["مسجد میں داخل ہوتے وقت کون سا پاؤں پہلے رکھتے ہیں؟", "دایاں", "بایاں", "دونوں ساتھ", "کوئی سنت نہیں", "مستدرک حاکم"], ["قرآن کی تلاوت سے پہلے کیا پڑھنے کا حکم ہے؟", "اعوذ باللہ", "سبحان اللہ", "الحمد للہ", "اللہ اکبر", "النحل 98"], ["سواری پر بیٹھ کر کون سی دعا پڑھتے ہیں؟", "سبحان الذی سخر لنا ھذا", "رب زدنی علماً", "انا للہ", "اللہم لک صمت", "الزخرف 13"], ["کس ہاتھ سے کھانا سنت ہے؟", "دائیں", "بائیں", "کسی سے بھی", "دونوں سے", "صحیح مسلم 2020"], ["پانی پینے کا سنت طریقہ کیا ہے؟", "تین سانس میں", "ایک سانس میں", "کھڑے ہو کر تیزی سے", "برتن میں سانس لے کر", "صحیح مسلم 2028"], ["راستے سے تکلیف دہ چیز ہٹانا کیا ہے؟", "صدقہ", "فرض نماز", "روزہ", "اعتکاف", "صحیح بخاری 2989"], ["مسکرا کر ملنا حدیث میں کیا بتایا گیا؟", "صدقہ", "اسراف", "مکروہ", "فضول", "جامع ترمذی 1956"], ["ماں کے حق کا حدیث میں کتنی بار پہلے ذکر ہوا؟", "تین بار", "ایک بار", "دو بار", "پانچ بار", "صحیح بخاری 5971"], ["سو کر اٹھنے کی دعا کس کلمے سے شروع ہوتی ہے؟", "الحمد للہ", "انا للہ", "اعوذ باللہ", "تبارک اللہ", "صحیح بخاری 6312"]]};
-Object.assign(DATA,NEW);
-const app=document.getElementById('app');
-let actx;
-// short tone, then the recorded line
-const voices={sahi:new Audio('sahi.mp3'),galat:new Audio('galat.mp3')};
-let timer;
-function sound(ok){
- try{
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
-  (ok?[660,880,1175]:[300,200]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.15;
-   o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(ok?.25:.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
-   o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.2)});
- }catch(e){}
- const v=voices[ok?'sahi':'galat'];
- Object.values(voices).forEach(x=>x.pause());
- clearTimeout(timer);
- timer=setTimeout(()=>{v.currentTime=0;v.play().catch(()=>{})},450);
+const LEVELS=300, N=20;
+const PAL=['#ff4d6d','#ffb703','#06d6a0','#118ab2','#8338ec','#ff006e','#3a86ff','#fb5607','#80ed99','#00b4d8','#ffd60a','#e040fb'];
+const DX=[1,0,-1,0], DY=[0,1,0,-1];
+const $=id=>document.getElementById(id);
+const cv=$('c'), ctx=cv.getContext('2d'), stage=$('stage');
+
+/* ---------- shape helpers (u,v in -1..1, v points down) ---------- */
+const E=(u,v,cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<=1;
+const R=(u,v,x0,y0,x1,y1)=>u>=x0&&u<=x1&&v>=y0&&v<=y1;
+const T=(u,v,ax,ay,bx,by,cx,cy)=>{
+  const s=(px,py,qx,qy,rx,ry)=>(px-rx)*(qy-ry)-(qx-rx)*(py-ry);
+  const d1=s(u,v,ax,ay,bx,by), d2=s(u,v,bx,by,cx,cy), d3=s(u,v,cx,cy,ax,ay);
+  const neg=d1<0||d2<0||d3<0, pos=d1>0||d2>0||d3>0;
+  return !(neg&&pos);
+};
+const SHAPES=[
+ ['Heart',(u,v)=>{const X=u*1.25,Y=-v*1.25+0.25;return (X*X+Y*Y-1)**3-X*X*Y**3<=0;}],
+ ['Star',(u,v)=>Math.hypot(u,v)<=0.35+0.6*Math.abs(Math.cos(2.5*Math.atan2(v,u)))],
+ ['Ring',(u,v)=>{const r=Math.hypot(u,v);return r>0.5&&r<0.95;}],
+ ['Diamond',(u,v)=>Math.abs(u)+Math.abs(v)<0.95],
+ ['House',(u,v)=>(R(u,v,-0.6,-0.2,0.6,0.9))||(v<=-0.2&&v>-0.95&&Math.abs(u)<(v+0.95)*0.95)],
+ ['Tree',(u,v)=>R(u,v,-0.14,0.25,0.14,0.95)||Math.hypot(u,(v+0.25)*1.1)<0.62],
+ ['Fish',(u,v)=>E(u,v,-0.2,0,0.6,0.35)||(u>0.4&&u<0.95&&Math.abs(v)<(u-0.4)*0.9+0.05)],
+ ['Plus',(u,v)=>(Math.abs(u)<0.28&&Math.abs(v)<0.95)||(Math.abs(v)<0.28&&Math.abs(u)<0.95)],
+ ['Moon',(u,v)=>E(u,v,0,0,0.8,0.8)&&!E(u,v,0.35,-0.2,0.7,0.7)],
+ ['Sun',(u,v)=>{const r=Math.hypot(u,v);return r<0.45||(r<0.9&&(Math.abs(u)<0.12||Math.abs(v)<0.12||Math.abs(Math.abs(u)-Math.abs(v))<0.12));}],
+ ['Cloud',(u,v)=>E(u,v,-0.4,0.1,0.4,0.35)||E(u,v,0.1,-0.1,0.5,0.5)||E(u,v,0.5,0.2,0.35,0.3)||R(u,v,-0.4,0.1,0.5,0.35)],
+ ['Cat',(u,v)=>E(u,v,0,0.1,0.6,0.5)||T(u,v,-0.6,-0.1,-0.3,-0.9,-0.05,-0.1)||T(u,v,0.6,-0.1,0.3,-0.9,0.05,-0.1)],
+ ['Bird',(u,v)=>E(u,v,0,0,0.6,0.35)||E(u,v,0.5,-0.3,0.3,0.25)||T(u,v,-0.6,0,-0.95,-0.4,-0.2,-0.1)],
+ ['Flower',(u,v)=>E(u,v,0,0,0.25,0.25)||E(u,v,0,-0.45,0.25,0.25)||E(u,v,0,0.45,0.25,0.25)||E(u,v,-0.45,0,0.25,0.25)||E(u,v,0.45,0,0.25,0.25)||R(u,v,-0.05,0.4,0.05,0.98)],
+ ['Crown',(u,v)=>R(u,v,-0.7,-0.2,0.7,0.6)||T(u,v,-0.7,-0.2,-0.7,-0.9,-0.25,-0.2)||T(u,v,-0.25,-0.2,-0.25,-0.9,0.2,-0.2)||T(u,v,0.2,-0.2,0.2,-0.9,0.7,-0.2)],
+ ['Key',(u,v)=>(E(u,v,-0.5,0,0.35,0.35)&&!E(u,v,-0.5,0,0.15,0.15))||R(u,v,-0.15,-0.1,0.9,0.1)||R(u,v,0.5,0.1,0.65,0.35)||R(u,v,0.75,0.1,0.9,0.4)],
+ ['Lightning',(u,v)=>T(u,v,0.1,-0.95,-0.5,0.1,0.3,0.1)||T(u,v,-0.3,-0.1,0.5,-0.1,-0.1,0.95)],
+ ['Rocket',(u,v)=>R(u,v,-0.25,-0.5,0.25,0.6)||T(u,v,-0.25,-0.5,0.25,-0.5,0,-0.95)||T(u,v,-0.25,0.2,-0.6,0.6,-0.25,0.6)||T(u,v,0.25,0.2,0.6,0.6,0.25,0.6)],
+ ['Umbrella',(u,v)=>(E(u,v,0,-0.3,0.9,0.6)&&v<=-0.25)||R(u,v,-0.06,-0.25,0.06,0.7)],
+ ['Anchor',(u,v)=>(E(u,v,0,-0.6,0.18,0.18)&&!E(u,v,0,-0.6,0.08,0.08))||R(u,v,-0.06,-0.4,0.06,0.8)||R(u,v,-0.5,0.5,0.5,0.7)],
+ ['Bell',(u,v)=>(E(u,v,0,-0.1,0.6,0.7)&&v<0.5)||R(u,v,-0.7,0.45,0.7,0.6)||E(u,v,0,0.7,0.14,0.14)],
+ ['Leaf',(u,v)=>E(u,v,0,0,0.45,0.9)||R(u,v,-0.02,0.7,0.02,0.98)],
+ ['Butterfly',(u,v)=>E(u,v,-0.5,-0.35,0.45,0.4)||E(u,v,0.5,-0.35,0.45,0.4)||E(u,v,-0.4,0.4,0.3,0.3)||E(u,v,0.4,0.4,0.3,0.3)||R(u,v,-0.05,-0.6,0.05,0.7)],
+ ['Mushroom',(u,v)=>(E(u,v,0,-0.25,0.9,0.5)&&v<=-0.15)||R(u,v,-0.25,-0.15,0.25,0.9)],
+ ['Ghost',(u,v)=>(E(u,v,0,-0.2,0.6,0.7)&&v<=0.5)||R(u,v,-0.6,-0.2,0.6,0.7)]
+];
+
+/* ---------- sound (WebAudio, no files) ---------- */
+let AC=null;
+function beep(f1,f2,dur,type,vol,delay){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const t=AC.currentTime+(delay||0), o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+const SFX={
+  move(){beep(700,380,0.12,'triangle',0.2,0)},
+  fail(){beep(220,110,0.3,'sawtooth',0.12,0)},
+  hint(){beep(900,1200,0.15,'sine',0.12,0)},
+  win(){[523,659,784,1047].forEach((f,i)=>beep(f,f*1.01,0.3,'triangle',0.18,i*0.12))}
+};
+
+/* ---------- progress ---------- */
+let prog=1;
+try{prog=+localStorage.getItem('arrowProg')||1}catch(e){}
+
+/* ---------- level generator ----------
+   Every mask cell is covered by an arrow (no gaps).
+   Arrows are placed so that removing them in reverse placement order always works,
+   and the result is re-verified by a greedy solver before it is used. */
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+function maskFor(lv){
+  const f=SHAPES[(lv-1)%SHAPES.length][1];
+  const m=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>f((x+.5)/N*2-1,(y+.5)/N*2-1)));
+  // drop isolated single cells: an arrow cannot sit alone
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(!m[y][x]) continue;
+    const linked=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inside(x+dx,y+dy)&&m[y+dy][x+dx]);
+    if(!linked) m[y][x]=false;
+  }
+  return m;
+}
+// cells beyond the head (head = last cell), straight to the grid edge
+function rayFrom(cells){
+  const a=cells[cells.length-2], b=cells[cells.length-1];
+  const dx=b[0]-a[0], dy=b[1]-a[1], out=[];
+  let x=b[0]+dx, y=b[1]+dy;
+  while(inside(x,y)){ out.push([x,y]); x+=dx; y+=dy; }
+  return out;
+}
+function rayOf(arr){ return rayFrom(arr.cells); }
+
+// 1) cut the shape into paths (2..maxLen cells). Every mask cell is used.
+function attachEnd(o,paths,mask,c,maxLen){
+  for(let j=0;j<paths.length;j++){
+    const P=paths[j];
+    if(P.length>=maxLen) continue;
+    const ends=[[P[0],'u'],[P[P.length-1],'t']];
+    for(const [e,which] of ends){
+      if(Math.abs(e[0]-c[0])+Math.abs(e[1]-c[1])!==1) continue;
+      if(which==='u') P.unshift(c); else P.push(c);
+      o[c[1]][c[0]]=j; return true;
+    }
+  }
+  return false;
+}
+function partition(r,mask,cellsAll,maxLen){
+  const o=Array.from({length:N},()=>Array(N).fill(-1));
+  const paths=[]; let covered=0, guard=0;
+  while(covered<cellsAll.length&&guard++<4000){
+    const free=cellsAll.filter(([x,y])=>o[y][x]<0);
+    // free-neighbour count: start and walk through the tightest cells first, so none are left alone
+    const deg=c=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{const x=c[0]+dx,y=c[1]+dy;return inside(x,y)&&mask[y][x]&&o[y][x]<0;}).length;
+    const minD=Math.min(...free.map(deg));
+    const tight=free.filter(c=>deg(c)===minD);
+    const pool=r()<0.7?tight:free;
+    const s=pool[(r()*pool.length)|0];
+    const want=3+((r()*(maxLen-2))|0);
+    const p=[s]; o[s[1]][s[0]]=paths.length;
+    let cur=s;
+    while(p.length<want){
+      const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[cur[0]+dx,cur[1]+dy])
+        .filter(([x,y])=>inside(x,y)&&mask[y][x]&&o[y][x]<0);
+      if(!opts.length) break;
+      const dmin=Math.min(...opts.map(deg));
+      const best=opts.filter(c=>deg(c)===dmin);
+      const pick=r()<0.75?best:opts;
+      const nx=pick[(r()*pick.length)|0];
+      p.push(nx); o[nx[1]][nx[0]]=paths.length; cur=nx;
+    }
+    if(p.length>=2){ paths.push(p); covered+=p.length; }
+    else{
+      o[s[1]][s[0]]=-1;
+      if(!attachEnd(o,paths,mask,s,maxLen)) return null;
+      covered++;
+    }
+  }
+  return covered===cellsAll.length?paths:null;
 }
 
-let s={cat:null,i:0,score:0,opts:null,pick:null};
-let total=0;try{total=+localStorage.getItem('points')||0}catch(e){}
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;app.appendChild(e);return e}
-function btn(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b}
-function go(cat){s={cat,i:0,score:0,opts:null,pick:null,list:cat&&mix([...DATA[cat]])};draw()}
-function draw(){
- app.textContent='';
- el('div','اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَّعَلٰى اٰلِ مُحَمَّدٍ','d');
- el('h1','✨ نورِ علم ✨');
- el('span','⭐ کل پوائنٹس: '+total,'p');
- if(!s.cat){el('div','قسم منتخب کریں');Object.keys(DATA).forEach((c,n)=>btn(['📖 ','🕋 ','🌙 ','🌹 ','⭐ ','💎 ','🤲 '][n]+c+' ('+DATA[c].length+')',()=>go(c),'c'+n%4));return}
- const list=s.list;
- if(s.i>=list.length){el('div','🏆 صحیح جواب: '+s.score+' / '+list.length+' — پوائنٹس: '+s.score*10,'q');btn('دوبارہ کھیلیں',()=>go(s.cat));btn('دوسری قسم',()=>go(null));return}
- const q=list[s.i];
- if(!s.opts)s.opts=mix(q.slice(1,5));
- el('small',s.cat+' — سوال '+(s.i+1)+' / '+list.length);
- el('div','سوال '+(s.i+1)+': '+q[0],'q');
- s.opts.forEach((o,n)=>{
-  const cls=s.pick===null?'':o===q[1]?'ok':o===s.pick?'no':'dim';
-  btn(o,()=>{if(s.pick!==null)return;s.pick=o;sound(o===q[1]);if(o===q[1]){s.score++;total+=10;try{localStorage.setItem('points',total)}catch(e){}}draw()},s.pick===null?'c'+n:cls)});
- if(s.pick!==null){el('div',s.pick===q[1]?'🎉 ماشاء اللہ! +10 پوائنٹس':'❌ غلط جواب، کوئی پوائنٹ نہیں','p');el('div','حوالہ: '+q[5]);btn('آگے',()=>{s.i++;s.opts=null;s.pick=null;draw()})}
+// 2) choose each path's head end and a removal order. Removing an arrow never blocks another,
+//    so a greedy pass finds an order whenever one exists.
+function solveOrder(paths){
+  const n=paths.length, alive=new Array(n).fill(true), orient=new Array(n);
+  let left=n, progress=true;
+  const occupied=skip=>{
+    const s=new Set();
+    for(let k=0;k<n;k++) if(alive[k]&&k!==skip) for(const [x,y] of paths[k]) s.add(y*N+x);
+    return s;
+  };
+  while(left>0&&progress){
+    progress=false;
+    for(let i=0;i<n;i++){
+      if(!alive[i]) continue;
+      const set=occupied(i);
+      for(const dir of [0,1]){
+        const cells=dir?paths[i].slice().reverse():paths[i];
+        const own=new Set(cells.map(([x,y])=>y*N+x));
+        const ray=rayFrom(cells);
+        if(ray.some(([x,y])=>set.has(y*N+x)||own.has(y*N+x))) continue;
+        alive[i]=false; orient[i]=cells; left--; progress=true; break;
+      }
+    }
+  }
+  return left===0?orient:null;
 }
-window.claude?.hot?.snapshot(()=>s);
-const start=d=>{if(d&&'cat' in d)s=d;draw()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+
+function gen(lv){
+  const tier=Math.floor((lv-1)/20), maxLen=Math.max(3,10-Math.floor(tier/2));
+  const mask=maskFor(lv);
+  const cellsAll=[]; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(mask[y][x]) cellsAll.push([x,y]);
+  const r=rng(lv*7919+3);
+  for(let att=0;att<3000;att++){
+    const paths=partition(r,mask,cellsAll,maxLen);
+    if(!paths) continue;
+    const orient=solveOrder(paths);
+    if(!orient) continue;
+    const pal=PAL.slice();
+    for(let i=pal.length-1;i>0;i--){const j=(r()*(i+1))|0;[pal[i],pal[j]]=[pal[j],pal[i]];}
+    return {mask, arrows: orient.map((cells,i)=>({cells,color:pal[i%pal.length]}))};
+  }
+  return {mask,arrows:[]};
+}
+
+/* ---------- state ---------- */
+let startT=0, totalCells=0, removedCells=0;
+function updateBar(){ $('pfill').style.width=(totalCells?removedCells/totalCells*100:0)+'%'; }
+let bestStars={};
+try{bestStars=JSON.parse(localStorage.getItem('arrowStars')||'{}')}catch(e){}
+function starsFor(sec,count){ const par=Math.max(8,count*2.2); return sec<=par?3:(sec<=par*2?2:1); }
+let L=1,MASK=[],arrows=[],occ=[],lives=1,hints=1,hintId=-1,hintT=0,over=false,reviveUsed=false,lastT=performance.now();
+let cs=40,gx0=0,gy0=0;
+function rebuild(){
+  occ=Array.from({length:N},()=>Array(N).fill(-1));
+  arrows.forEach((a,i)=>{ if(!a.gone) a.cells.forEach(([x,y])=>occ[y][x]=i) });
+}
+function removable(a){
+  const ray=rayOf(a);
+  return !ray.some(([x,y])=>occ[y][x]>=0);
+}
+function setup(lv){
+  L=lv;
+  const g=gen(lv);
+  MASK=g.mask;
+  arrows=g.arrows.map(a=>({cells:a.cells,color:a.color,gone:false,anim:0,shk:0}));
+  lives=1; hints=1; hintId=-1; over=false; reviveUsed=false;
+  $('lvl').textContent='Level '+lv;
+  startT=performance.now();
+  layout(); rebuild(); updateUI();
+  totalCells=arrows.reduce((t,a)=>t+a.cells.length,0); removedCells=0; updateBar();
+}
+function updateUI(){
+  $('hearts').textContent=lives>0?'❤️':'🤍';
+  $('hc').textContent=hints;
+  $('hc').style.display=hints>0?'block':'none';
+}
+function hint(){
+  if(over||hints<=0) return;
+  const c=arrows.filter(a=>!a.gone&&removable(a));
+  if(!c.length) return;
+  hints--; hintId=arrows.indexOf(c[0]); hintT=performance.now(); updateUI(); SFX.hint();
+}
+function onWin(){
+  over=true; SFX.win();
+  prog=Math.max(prog,Math.min(L+1,LEVELS));
+  try{localStorage.setItem('arrowProg',prog)}catch(e){}
+  const st=starsFor((performance.now()-startT)/1000,arrows.length);
+  bestStars[L]=Math.max(bestStars[L]||0,st);
+  try{localStorage.setItem('arrowStars',JSON.stringify(bestStars))}catch(e){}
+  $('stars').innerHTML=[1,2,3].map(i=>'<span class="'+(i<=st?'':'off')+'">★</span>').join('');
+  show('ovWin',true);
+}
+function onFail(){
+  over=true;
+  $('bRevive').style.display=reviveUsed?'none':'inline-block';
+  show('ovFail',true);
+}
+function revive(){ // placeholder for a rewarded ad: restores one life once per level
+  reviveUsed=true; lives=1; over=false; updateUI();
+  show('ovFail',false);
+}
+function show(id,on){ $(id).classList.toggle('on',on); }
+
+/* ---------- input ---------- */
+cv.addEventListener('pointerdown',e=>{
+  if(over) return;
+  const r=cv.getBoundingClientRect();
+  const px=e.clientX-r.left, py=e.clientY-r.top;
+  const gx=Math.floor((px-gx0)/cs), gy=Math.floor((py-gy0)/cs);
+  // exact cell first, then the neighbouring cells, so small cells are easy to hit
+  let id=-1;
+  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+    const x=gx+dx, y=gy+dy;
+    if(inside(x,y)&&occ[y][x]>=0){ id=occ[y][x]; break; }
+  }
+  if(id<0) return;
+  const a=arrows[id];
+  if(removable(a)){
+    a.gone=true; a.anim=0; rebuild(); SFX.move();
+    removedCells+=a.cells.length; updateBar();
+    if(hintId===id) hintId=-1;
+  }else{
+    lives--; a.shk=1; updateUI(); SFX.fail();
+    if(lives<=0){ lives=0; updateUI(); over=true; setTimeout(onFail,450); }
+  }
+});
+$('bHint').onclick=hint;
+$('bRst').onclick=()=>setup(L);
+$('bMenu').onclick=openMenu;
+$('bNext').onclick=()=>{ show('ovWin',false); setup(L<LEVELS?L+1:1); };
+$('bRetry').onclick=()=>{ show('ovFail',false); setup(L); };
+$('bRevive').onclick=revive;
+$('ovMenu').onclick=e=>{ if(e.target.id==='ovMenu') show('ovMenu',false); };
+function openMenu(){
+  const g=$('grid'); g.innerHTML='';
+  for(let i=1;i<=LEVELS;i++){
+    const b=document.createElement('button');
+    b.className='lb'+(i>prog?' lock':'')+(i<prog?' done':'');
+    b.innerHTML=i+'<br><small>'+'★'.repeat(bestStars[i]||0)+'</small>';
+    if(i<=prog) b.onclick=()=>{ show('ovMenu',false); setup(i); };
+    g.appendChild(b);
+  }
+  show('ovMenu',true);
+}
+
+/* ---------- layout & drawing ---------- */
+function layout(){
+  const dpr=window.devicePixelRatio||1;
+  const w=stage.clientWidth, h=stage.clientHeight;
+  cv.width=w*dpr; cv.height=h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  cs=Math.min(w,h)*0.94/N;
+  gx0=(w-cs*N)/2; gy0=(h-cs*N)/2;
+}
+window.addEventListener('resize',()=>{ if(MASK.length) layout(); });
+function center(x,y){ return [gx0+(x+.5)*cs, gy0+(y+.5)*cs]; }
+
+// flat, thin arrow: body line + small triangular head, one colour
+function shape(P,dx,dy,ox,oy,col,glow){
+  ctx.save();
+  ctx.fillStyle=col; ctx.strokeStyle=col;
+  if(glow){ ctx.shadowColor=col; ctx.shadowBlur=glow; }
+  ctx.lineWidth=Math.max(1.5,cs*0.14); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath();
+  P.forEach((p,i)=>{ const x=p[0]+ox, y=p[1]+oy; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  const hx=P[P.length-1][0]+ox, hy=P[P.length-1][1]+oy;
+  const s=cs*0.32, pw=cs*0.2;
+  const bx=hx-dx*cs*0.04, by=hy-dy*cs*0.04;
+  ctx.beginPath();
+  ctx.moveTo(hx+dx*s, hy+dy*s);
+  ctx.lineTo(bx-dy*pw, by+dx*pw);
+  ctx.lineTo(bx+dy*pw, by-dx*pw);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// Body follows its own path and wiggles like a snake while the head slides out.
+function snakePts(a,p,now){
+  const base=a.cells.map(([x,y])=>center(x,y));
+  const h=base[base.length-1], q=base[base.length-2];
+  let hx=h[0]-q[0], hy=h[1]-q[1]; const l0=Math.hypot(hx,hy); hx/=l0; hy/=l0;
+  const ext=base.concat([[h[0]+hx*(N+3)*cs, h[1]+hy*(N+3)*cs]]);
+  const seg=[0];
+  for(let i=1;i<ext.length;i++) seg.push(seg[i-1]+Math.hypot(ext[i][0]-ext[i-1][0],ext[i][1]-ext[i-1][1]));
+  const Lb=seg[base.length-1];
+  const s1=Lb+p*(N+2)*cs, s0=Math.max(0,s1-Lb);
+  const steps=Math.max(2,Math.ceil((s1-s0)/(cs*0.1)));
+  const out=[]; let dx=hx, dy=hy;
+  for(let k=0;k<=steps;k++){
+    const s=s0+(s1-s0)*k/steps;
+    let i=0; while(i<ext.length-2&&seg[i+1]<s) i++;
+    const sl=(seg[i+1]-seg[i])||1, f=(s-seg[i])/sl;
+    const ux=(ext[i+1][0]-ext[i][0])/sl, uy=(ext[i+1][1]-ext[i][1])/sl;
+    dx=ux; dy=uy;
+    const taper=Math.sin((k/steps)*Math.PI);
+    const wig=Math.sin(s*0.1-now*0.012)*cs*0.22*taper*Math.min(1,p*3);
+    out.push([ext[i][0]+(ext[i+1][0]-ext[i][0])*f-uy*wig, ext[i][1]+(ext[i+1][1]-ext[i][1])*f+ux*wig]);
+  }
+  return {P:out,dx,dy};
+}
+
+function drawArrow(a,p,glow,now){
+  const {P,dx,dy}=snakePts(a,p,now);
+  const sh=a.shk>0?Math.sin(a.shk*50)*cs*0.12*a.shk:0;
+  shape(P,dx,dy,-dy*sh,dx*sh,a.color,glow);
+}
+
+function draw(now){
+  ctx.clearRect(0,0,stage.clientWidth,stage.clientHeight);
+  ctx.fillStyle='rgba(120,70,20,.07)';
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(!MASK[y][x]) continue;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(gx0+x*cs+cs*.08,gy0+y*cs+cs*.08,cs*.84,cs*.84,cs*.2);
+    else ctx.rect(gx0+x*cs+cs*.08,gy0+y*cs+cs*.08,cs*.84,cs*.84);
+    ctx.fill();
+  }
+  arrows.forEach((a,i)=>{
+    if(a.gone&&a.anim>=1) return;
+    const t=a.gone?a.anim*a.anim:0;
+    const glow=(i===hintId)?(10+8*Math.sin(now/120)):0;
+    drawArrow(a,t,glow,now);
+  });
+}
+
+function frame(now){
+  const dt=Math.min(50,now-lastT); lastT=now;
+  arrows.forEach(a=>{
+    if(a.gone&&a.anim<1) a.anim=Math.min(1,a.anim+dt/750);
+    if(a.shk>0) a.shk=Math.max(0,a.shk-dt/400);
+  });
+  if(!over&&arrows.length&&arrows.every(a=>a.gone&&a.anim>=1)) onWin();
+  if(hintId>=0&&now-hintT>2600) hintId=-1;
+  if(MASK.length) draw(now);
+  requestAnimationFrame(frame);
+}
+
+setup(1);
+requestAnimationFrame(frame);
+/* PWA: offline support */
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
