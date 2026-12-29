@@ -4,8 +4,19 @@
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.mansooransari939_cyber.fruitsort",
-      "sha256_cert_fingerprints":
-        ["79:C0:A6:B2:2D:B4:0C:0F:F2:71:6F:52:ED:E1:00:51:12:FE:FD:73:45:C2:2D:E9:93:5C:19:5B:45:39:6F:36"]
+      "sha256_cert_fingerprints": [
+        "79:C0:A6:B2:2D:B4:0C:0F:F2:71:6F:52:ED:E1:00:51:12:FE:FD:73:45:C2:2D:E9:93:5C:19:5B:45:39:6F:36"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mansooransari.arrowpuzzle",
+      "sha256_cert_fingerprints": [
+        "F6:E3:4D:04:84:20:A3:6D:85:81:D5:F6:15:F3:D0:A1:1B:A1:A6:97:77:7F:6E:08:24:86:A0:79:E1:88:3C:8F"
+      ]
     }
   }
 ]
