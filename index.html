@@ -1,443 +1,535 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#fbf3e4">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Arrow Puzzle Shapes</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b4f">
+<title>Parking Jam Escape</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;background:#fbf3e4;color:#4a3216}
-#app{height:100%;display:flex;flex-direction:column}
-#top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 4px;gap:8px}
-#pwrap{flex:1;max-width:46%;height:12px;margin:0 8px;border-radius:999px;background:#e6d5b8;box-shadow:inset 0 1px 3px rgba(0,0,0,.2);overflow:hidden}
-#pfill{height:100%;width:0;border-radius:999px;background:linear-gradient(#6fe08a,#2fb360);transition:width .3s}
-.pill{padding:8px 16px;border-radius:999px;font-weight:800;background:#fff;box-shadow:0 2px 8px rgba(74,50,22,.12);white-space:nowrap}
-#stage{flex:1;position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#bar{display:flex;justify-content:space-evenly;align-items:center;padding:10px 10px 22px}
-.b3{width:72px;height:72px;border:none;border-radius:50%;font-size:26px;cursor:pointer;position:relative;background:#fff;box-shadow:0 3px 10px rgba(74,50,22,.18);transition:transform .08s}
-.b3:active{transform:scale(.94)}
-.b3 small{position:absolute;top:-4px;right:-4px;background:#ff3b30;color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;line-height:22px;text-align:center}
-.ov{position:fixed;inset:0;background:rgba(60,35,10,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;background:#0b3b4f;color:#fff}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(#a855f7,#6d28d9 60%,#4c1d95);box-shadow:0 3px 10px #0006}
+#row1{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chip{background:linear-gradient(#fff,#fde68a);color:#5b21b6;border-radius:14px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 3px 0 #92400e88,0 5px 8px #0004}
+#pbar{height:12px;background:#0a2a38;border-radius:99px;margin:8px 4px 2px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}
+#pfill{height:100%;width:0;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6);box-shadow:inset 0 2px 0 #fff8;transition:width .3s}
+#row2{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;padding:4px 2px}
+#stars{font-size:20px;letter-spacing:2px;color:#ffd23f;text-shadow:0 2px 0 #b07a00}
+#stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#2f9bc4,#0c4a63)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bottom{display:flex;justify-content:space-evenly;align-items:center;padding:10px 6px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(#6d28d9,#312e81)}
+.btn{border:0;border-radius:50%;width:58px;height:58px;font-size:22px;color:#fff;text-shadow:0 2px 0 #0005;cursor:pointer;position:relative;box-shadow:inset 0 3px 0 #fff8,inset 0 -4px 0 #0003,0 6px 0 #0007,0 10px 16px #0006;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #fff8,inset 0 -4px 0 #0003,0 2px 0 #0007,0 4px 8px #0006}
+.c-yellow{background:radial-gradient(circle at 35% 25%,#fff7a6,#facc15 55%,#d97706)}
+.c-green{background:radial-gradient(circle at 35% 25%,#c7ffb8,#22c55e 55%,#15803d)}
+.c-pink{background:radial-gradient(circle at 35% 25%,#ffd1ec,#ec4899 55%,#be185d)}
+.c-blue{background:radial-gradient(circle at 35% 25%,#cfe8ff,#3b82f6 55%,#1d4ed8)}
+.btn.off{opacity:.45}
+.btn small{position:absolute;top:-4px;right:-4px;background:#ff3b30;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.ov{position:fixed;inset:0;background:rgba(3,25,38,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .ov.on{display:flex}
-.card{background:#fffdf7;border-radius:24px;padding:22px;width:100%;max-width:380px;max-height:86%;overflow:auto;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.25)}
-.card h2{font-size:24px;margin-bottom:10px}
-.stars{font-size:46px;letter-spacing:6px;margin:6px 0 18px;color:#f5b700;text-shadow:0 2px 0 #c98a00}
-.stars .off{color:#d8cbb4;text-shadow:none}
-.go{display:inline-block;margin:4px;padding:13px 24px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;background:#2fb360}
-.go.alt{background:#4a8ee8}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-.lb{padding:10px 0;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;background:#f1e6d2;color:#4a3216}
-.lb.lock{opacity:.4}
-.lb.done{background:#2fb360;color:#fff}
-</style>
-</head>
+.card{background:#fffbf0;color:#0f3a4d;border-radius:22px;padding:18px;width:100%;max-width:380px;max-height:92%;overflow:auto;text-align:center;box-shadow:0 14px 40px #0008}
+.card h2{font-size:24px;margin-bottom:6px}
+.card p{margin:6px 0;line-height:1.4;font-size:15px}
+.big{font-size:30px;letter-spacing:4px;color:#f5a300;margin:6px 0;text-shadow:0 2px 0 #9a5a0d}
+.go{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(#4fd06a,#1f9e45);box-shadow:0 4px 0 #13702e;cursor:pointer}
+.go.alt{background:linear-gradient(#4aa8ff,#1d6fd1);box-shadow:0 4px 0 #134b92}
+.go.gray{background:linear-gradient(#a8b3bd,#7c8893);box-shadow:0 4px 0 #505a63}
+.go:disabled{opacity:.5}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:55vh;overflow:auto;margin:10px 0}
+.lb{padding:7px 0;border:0;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;background:#e8e0c8;color:#0f3a4d}
+.lb:disabled{opacity:.35}
+</style></head>
 <body>
 <div id="app">
   <div id="top">
-    <div class="pill" id="lvl">Level 1</div>
-    <div id="pwrap"><div id="pfill"></div></div>
-    <div class="pill" id="hearts"></div>
+    <div id="row1">
+      <span class="chip" id="lvl">Level 1 / 300</span>
+      <span class="chip" id="score">Score 0</span>
+      <span class="chip" id="life">❤ 1</span>
+    </div>
+    <div id="pbar"><div id="pfill"></div></div>
+    <div id="row2"><span id="cars">Cars out: 0 / 0</span><span id="stars">★★★</span></div>
   </div>
-  <div id="stage"><canvas id="c"></canvas></div>
-  <div id="bar">
-    <button class="b3" id="bHint" aria-label="Hint">💡<small id="hc">1</small></button>
-    <button class="b3" id="bRst" aria-label="Restart">↻</button>
-    <button class="b3" id="bMenu" aria-label="Levels">▦</button>
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="bottom">
+    <button class="btn c-blue" id="bMenu" aria-label="Levels">▦</button>
+    <button class="btn c-yellow" id="bHint" aria-label="Hint">💡<small id="hintCount">1</small></button>
+    <button class="btn c-green" id="bRestart" aria-label="Restart">↻</button>
   </div>
 </div>
-<div class="ov" id="ovWin"><div class="card"><div class="stars" id="stars"></div><button class="go" id="bNext">➜</button></div></div>
-<div class="ov" id="ovFail"><div class="card"><h2>💔</h2><button class="go alt" id="bRevive">📺</button><button class="go" id="bRetry">↻</button></div></div>
-<div class="ov" id="ovMenu"><div class="card"><h2>Levels</h2><div class="grid" id="grid"></div></div></div>
+
+<div class="ov" id="fail"><div class="card">
+  <h2>Oops!</h2>
+  <p>Your only life is gone. Watch a short video to revive this level, or retry.</p>
+  <button class="go" id="fRevive">Revive with video</button>
+  <button class="go alt" id="fRetry">Retry level</button>
+  <button class="go gray" id="fMenu">Level menu</button>
+</div></div>
+
+<div class="ov" id="win"><div class="card">
+  <h2 id="wTitle">Level complete!</h2>
+  <div class="big" id="wStars">★★★</div>
+  <p id="wScore">Score +100</p>
+  <button class="go" id="wNext">Next level</button>
+  <button class="go alt" id="wRetry">Retry level</button>
+  <button class="go gray" id="wMenu">Level menu</button>
+</div></div>
+
+<div class="ov" id="menu"><div class="card">
+  <h2>Levels</h2>
+  <div id="grid"></div>
+  <button class="go gray" id="menuClose">Close</button>
+</div></div>
+
+<div class="ov" id="ad"><div class="card">
+  <h2>Test ad</h2>
+  <p>Ad network abhi jodna baaki hai. Ye sirf simulation hai.</p>
+  <button class="go" id="adOk">Ad complete (test)</button>
+</div></div>
 
 <script>
-const LEVELS=300, N=20;
-const PAL=['#ff4d6d','#ffb703','#06d6a0','#118ab2','#8338ec','#ff006e','#3a86ff','#fb5607','#80ed99','#00b4d8','#ffd60a','#e040fb'];
-const DX=[1,0,-1,0], DY=[0,1,0,-1];
-const $=id=>document.getElementById(id);
-const cv=$('c'), ctx=cv.getContext('2d'), stage=$('stage');
+// ===== LOGIC START =====
+const TOTAL = 300;
+const PALETTE = ['#e63946','#1d4ed8','#16a34a','#f59e0b','#7e22ce','#ea580c','#0891b2','#db2777','#4338ca','#65a30d','#92400e','#0f766e'];
 
-/* ---------- shape helpers (u,v in -1..1, v points down) ---------- */
-const E=(u,v,cx,cy,rx,ry)=>((u-cx)/rx)**2+((v-cy)/ry)**2<=1;
-const R=(u,v,x0,y0,x1,y1)=>u>=x0&&u<=x1&&v>=y0&&v<=y1;
-const T=(u,v,ax,ay,bx,by,cx,cy)=>{
-  const s=(px,py,qx,qy,rx,ry)=>(px-rx)*(qy-ry)-(qx-rx)*(py-ry);
-  const d1=s(u,v,ax,ay,bx,by), d2=s(u,v,bx,by,cx,cy), d3=s(u,v,cx,cy,ax,ay);
-  const neg=d1<0||d2<0||d3<0, pos=d1>0||d2>0||d3>0;
-  return !(neg&&pos);
-};
-const SHAPES=[
- ['Heart',(u,v)=>{const X=u*1.25,Y=-v*1.25+0.25;return (X*X+Y*Y-1)**3-X*X*Y**3<=0;}],
- ['Star',(u,v)=>Math.hypot(u,v)<=0.35+0.6*Math.abs(Math.cos(2.5*Math.atan2(v,u)))],
- ['Ring',(u,v)=>{const r=Math.hypot(u,v);return r>0.5&&r<0.95;}],
- ['Diamond',(u,v)=>Math.abs(u)+Math.abs(v)<0.95],
- ['House',(u,v)=>(R(u,v,-0.6,-0.2,0.6,0.9))||(v<=-0.2&&v>-0.95&&Math.abs(u)<(v+0.95)*0.95)],
- ['Tree',(u,v)=>R(u,v,-0.14,0.25,0.14,0.95)||Math.hypot(u,(v+0.25)*1.1)<0.62],
- ['Fish',(u,v)=>E(u,v,-0.2,0,0.6,0.35)||(u>0.4&&u<0.95&&Math.abs(v)<(u-0.4)*0.9+0.05)],
- ['Plus',(u,v)=>(Math.abs(u)<0.28&&Math.abs(v)<0.95)||(Math.abs(v)<0.28&&Math.abs(u)<0.95)],
- ['Moon',(u,v)=>E(u,v,0,0,0.8,0.8)&&!E(u,v,0.35,-0.2,0.7,0.7)],
- ['Sun',(u,v)=>{const r=Math.hypot(u,v);return r<0.45||(r<0.9&&(Math.abs(u)<0.12||Math.abs(v)<0.12||Math.abs(Math.abs(u)-Math.abs(v))<0.12));}],
- ['Cloud',(u,v)=>E(u,v,-0.4,0.1,0.4,0.35)||E(u,v,0.1,-0.1,0.5,0.5)||E(u,v,0.5,0.2,0.35,0.3)||R(u,v,-0.4,0.1,0.5,0.35)],
- ['Cat',(u,v)=>E(u,v,0,0.1,0.6,0.5)||T(u,v,-0.6,-0.1,-0.3,-0.9,-0.05,-0.1)||T(u,v,0.6,-0.1,0.3,-0.9,0.05,-0.1)],
- ['Bird',(u,v)=>E(u,v,0,0,0.6,0.35)||E(u,v,0.5,-0.3,0.3,0.25)||T(u,v,-0.6,0,-0.95,-0.4,-0.2,-0.1)],
- ['Flower',(u,v)=>E(u,v,0,0,0.25,0.25)||E(u,v,0,-0.45,0.25,0.25)||E(u,v,0,0.45,0.25,0.25)||E(u,v,-0.45,0,0.25,0.25)||E(u,v,0.45,0,0.25,0.25)||R(u,v,-0.05,0.4,0.05,0.98)],
- ['Crown',(u,v)=>R(u,v,-0.7,-0.2,0.7,0.6)||T(u,v,-0.7,-0.2,-0.7,-0.9,-0.25,-0.2)||T(u,v,-0.25,-0.2,-0.25,-0.9,0.2,-0.2)||T(u,v,0.2,-0.2,0.2,-0.9,0.7,-0.2)],
- ['Key',(u,v)=>(E(u,v,-0.5,0,0.35,0.35)&&!E(u,v,-0.5,0,0.15,0.15))||R(u,v,-0.15,-0.1,0.9,0.1)||R(u,v,0.5,0.1,0.65,0.35)||R(u,v,0.75,0.1,0.9,0.4)],
- ['Lightning',(u,v)=>T(u,v,0.1,-0.95,-0.5,0.1,0.3,0.1)||T(u,v,-0.3,-0.1,0.5,-0.1,-0.1,0.95)],
- ['Rocket',(u,v)=>R(u,v,-0.25,-0.5,0.25,0.6)||T(u,v,-0.25,-0.5,0.25,-0.5,0,-0.95)||T(u,v,-0.25,0.2,-0.6,0.6,-0.25,0.6)||T(u,v,0.25,0.2,0.6,0.6,0.25,0.6)],
- ['Umbrella',(u,v)=>(E(u,v,0,-0.3,0.9,0.6)&&v<=-0.25)||R(u,v,-0.06,-0.25,0.06,0.7)],
- ['Anchor',(u,v)=>(E(u,v,0,-0.6,0.18,0.18)&&!E(u,v,0,-0.6,0.08,0.08))||R(u,v,-0.06,-0.4,0.06,0.8)||R(u,v,-0.5,0.5,0.5,0.7)],
- ['Bell',(u,v)=>(E(u,v,0,-0.1,0.6,0.7)&&v<0.5)||R(u,v,-0.7,0.45,0.7,0.6)||E(u,v,0,0.7,0.14,0.14)],
- ['Leaf',(u,v)=>E(u,v,0,0,0.45,0.9)||R(u,v,-0.02,0.7,0.02,0.98)],
- ['Butterfly',(u,v)=>E(u,v,-0.5,-0.35,0.45,0.4)||E(u,v,0.5,-0.35,0.45,0.4)||E(u,v,-0.4,0.4,0.3,0.3)||E(u,v,0.4,0.4,0.3,0.3)||R(u,v,-0.05,-0.6,0.05,0.7)],
- ['Mushroom',(u,v)=>(E(u,v,0,-0.25,0.9,0.5)&&v<=-0.15)||R(u,v,-0.25,-0.15,0.25,0.9)],
- ['Ghost',(u,v)=>(E(u,v,0,-0.2,0.6,0.7)&&v<=0.5)||R(u,v,-0.6,-0.2,0.6,0.7)]
-];
-
-/* ---------- sound (WebAudio, no files) ---------- */
-let AC=null;
-function beep(f1,f2,dur,type,vol,delay){
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==='suspended') AC.resume();
-    const t=AC.currentTime+(delay||0), o=AC.createOscillator(), g=AC.createGain();
-    o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
-  }catch(e){}
-}
-const SFX={
-  move(){beep(700,380,0.12,'triangle',0.2,0)},
-  fail(){beep(220,110,0.3,'sawtooth',0.12,0)},
-  hint(){beep(900,1200,0.15,'sine',0.12,0)},
-  win(){[523,659,784,1047].forEach((f,i)=>beep(f,f*1.01,0.3,'triangle',0.18,i*0.12))}
-};
-
-/* ---------- progress ---------- */
-let prog=1;
-try{prog=+localStorage.getItem('arrowProg')||1}catch(e){}
-
-/* ---------- level generator ----------
-   Every mask cell is covered by an arrow (no gaps).
-   Arrows are placed so that removing them in reverse placement order always works,
-   and the result is re-verified by a greedy solver before it is used. */
-function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
-function maskFor(lv){
-  const f=SHAPES[(lv-1)%SHAPES.length][1];
-  const m=Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>f((x+.5)/N*2-1,(y+.5)/N*2-1)));
-  // drop isolated single cells: an arrow cannot sit alone
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    if(!m[y][x]) continue;
-    const linked=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inside(x+dx,y+dy)&&m[y+dy][x+dx]);
-    if(!linked) m[y][x]=false;
-  }
-  return m;
-}
-// cells beyond the head (head = last cell), straight to the grid edge
-function rayFrom(cells){
-  const a=cells[cells.length-2], b=cells[cells.length-1];
-  const dx=b[0]-a[0], dy=b[1]-a[1], out=[];
-  let x=b[0]+dx, y=b[1]+dy;
-  while(inside(x,y)){ out.push([x,y]); x+=dx; y+=dy; }
-  return out;
-}
-function rayOf(arr){ return rayFrom(arr.cells); }
-
-// 1) cut the shape into paths (2..maxLen cells). Every mask cell is used.
-function attachEnd(o,paths,mask,c,maxLen){
-  for(let j=0;j<paths.length;j++){
-    const P=paths[j];
-    if(P.length>=maxLen) continue;
-    const ends=[[P[0],'u'],[P[P.length-1],'t']];
-    for(const [e,which] of ends){
-      if(Math.abs(e[0]-c[0])+Math.abs(e[1]-c[1])!==1) continue;
-      if(which==='u') P.unshift(c); else P.push(c);
-      o[c[1]][c[0]]=j; return true;
-    }
-  }
-  return false;
-}
-function partition(r,mask,cellsAll,maxLen){
-  const o=Array.from({length:N},()=>Array(N).fill(-1));
-  const paths=[]; let covered=0, guard=0;
-  while(covered<cellsAll.length&&guard++<4000){
-    const free=cellsAll.filter(([x,y])=>o[y][x]<0);
-    // free-neighbour count: start and walk through the tightest cells first, so none are left alone
-    const deg=c=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{const x=c[0]+dx,y=c[1]+dy;return inside(x,y)&&mask[y][x]&&o[y][x]<0;}).length;
-    const minD=Math.min(...free.map(deg));
-    const tight=free.filter(c=>deg(c)===minD);
-    const pool=r()<0.7?tight:free;
-    const s=pool[(r()*pool.length)|0];
-    const want=3+((r()*(maxLen-2))|0);
-    const p=[s]; o[s[1]][s[0]]=paths.length;
-    let cur=s;
-    while(p.length<want){
-      const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[cur[0]+dx,cur[1]+dy])
-        .filter(([x,y])=>inside(x,y)&&mask[y][x]&&o[y][x]<0);
-      if(!opts.length) break;
-      const dmin=Math.min(...opts.map(deg));
-      const best=opts.filter(c=>deg(c)===dmin);
-      const pick=r()<0.75?best:opts;
-      const nx=pick[(r()*pick.length)|0];
-      p.push(nx); o[nx[1]][nx[0]]=paths.length; cur=nx;
-    }
-    if(p.length>=2){ paths.push(p); covered+=p.length; }
-    else{
-      o[s[1]][s[0]]=-1;
-      if(!attachEnd(o,paths,mask,s,maxLen)) return null;
-      covered++;
-    }
-  }
-  return covered===cellsAll.length?paths:null;
-}
-
-// 2) choose each path's head end and a removal order. Removing an arrow never blocks another,
-//    so a greedy pass finds an order whenever one exists.
-function solveOrder(paths){
-  const n=paths.length, alive=new Array(n).fill(true), orient=new Array(n);
-  let left=n, progress=true;
-  const occupied=skip=>{
-    const s=new Set();
-    for(let k=0;k<n;k++) if(alive[k]&&k!==skip) for(const [x,y] of paths[k]) s.add(y*N+x);
-    return s;
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
-  while(left>0&&progress){
-    progress=false;
-    for(let i=0;i<n;i++){
-      if(!alive[i]) continue;
-      const set=occupied(i);
-      for(const dir of [0,1]){
-        const cells=dir?paths[i].slice().reverse():paths[i];
-        const own=new Set(cells.map(([x,y])=>y*N+x));
-        const ray=rayFrom(cells);
-        if(ray.some(([x,y])=>set.has(y*N+x)||own.has(y*N+x))) continue;
-        alive[i]=false; orient[i]=cells; left--; progress=true; break;
+}
+
+// Every 20 levels: board shrinks (9x9 down to a 5x5 floor), cars get shorter, blocking increases.
+function params(n) {
+  const b = Math.floor((n - 1) / 20);
+  return {
+    b,
+    N: Math.max(5, 9 - b),
+    w: [0.2 + 0.05 * b, Math.max(0.2, 0.5 - 0.02 * b), Math.max(0, 0.3 - 0.03 * b)], // weights for length 2, 3, 4
+    minBlocked: Math.min(10, 2 + Math.floor(b / 2))
+  };
+}
+
+// Tile the whole N x N board with cars of length 2-4, so no cell is ever empty. Returns null if stuck.
+function tile(N, rnd, w) {
+  const g = Array.from({ length: N }, () => Array(N).fill(-1));
+  const tiles = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (g[r][c] >= 0) continue;
+    const opts = [];
+    for (const horiz of [true, false]) for (const L of [2, 3, 4]) {
+      let ok = true;
+      for (let k = 0; k < L && ok; k++) {
+        const rr = horiz ? r : r + k, cc = horiz ? c + k : c;
+        if (rr >= N || cc >= N || g[rr][cc] >= 0) ok = false;
+      }
+      if (ok) opts.push({ horiz, L, wt: w[L - 2] });
+    }
+    if (!opts.length) return null;
+    const total = opts.reduce((s, o) => s + o.wt, 0);
+    let x = rnd() * (total || 1), pick = opts[opts.length - 1];
+    for (const o of opts) { if ((x -= o.wt) < 0) { pick = o; break; } }
+    const cells = [];
+    for (let k = 0; k < pick.L; k++) {
+      const rr = pick.horiz ? r : r + k, cc = pick.horiz ? c + k : c;
+      cells.push([rr, cc]); g[rr][cc] = tiles.length;
+    }
+    tiles.push({ horiz: pick.horiz, cells });
+  }
+  return tiles;
+}
+
+// Give each tile an exit side and compute the path from its head to the board edge.
+function buildCars(N, tiles, rnd, n) {
+  const occ = Array.from({ length: N }, () => Array(N).fill(-1));
+  const cars = tiles.map((t, id) => {
+    const ex = t.horiz ? [0, rnd() < 0.5 ? 1 : -1] : [rnd() < 0.5 ? 1 : -1, 0];
+    const head = t.cells.reduce((a, b) =>
+      (b[0] * ex[0] + b[1] * ex[1] > a[0] * ex[0] + a[1] * ex[1] ? b : a));
+    const path = [];
+    let r = head[0] + ex[0], c = head[1] + ex[1];
+    while (r >= 0 && c >= 0 && r < N && c < N) { path.push([r, c]); r += ex[0]; c += ex[1]; }
+    const len = t.cells.length;
+    return {
+      id, cells: t.cells, len, horiz: t.horiz, ex, head, path,
+      type: len === 4 ? 'bus' : len === 3 ? 'van' : 'car',
+      color: PALETTE[(id * 5 + n) % PALETTE.length]
+    };
+  });
+  cars.forEach(car => car.cells.forEach(([r, c]) => { occ[r][c] = car.id; }));
+  return { cars, occ };
+}
+
+// Greedy removal: a car that can leave never blocks others by leaving, so greedy is exact.
+function isSolvable(N, cars) {
+  const occ = Array.from({ length: N }, () => Array(N).fill(-1));
+  cars.forEach(c => c.cells.forEach(([r, k]) => { occ[r][k] = c.id; }));
+  const left = new Set(cars.map(c => c.id));
+  let progress = true;
+  while (left.size && progress) {
+    progress = false;
+    for (const id of [...left]) {
+      const car = cars[id];
+      if (car.path.every(([r, k]) => occ[r][k] === -1)) {
+        car.cells.forEach(([r, k]) => { occ[r][k] = -1; });
+        left.delete(id); progress = true;
       }
     }
   }
-  return left===0?orient:null;
+  return left.size === 0;
 }
 
-function gen(lv){
-  const tier=Math.floor((lv-1)/20), maxLen=Math.max(3,10-Math.floor(tier/2));
-  const mask=maskFor(lv);
-  const cellsAll=[]; for(let y=0;y<N;y++) for(let x=0;x<N;x++) if(mask[y][x]) cellsAll.push([x,y]);
-  const r=rng(lv*7919+3);
-  for(let att=0;att<3000;att++){
-    const paths=partition(r,mask,cellsAll,maxLen);
-    if(!paths) continue;
-    const orient=solveOrder(paths);
-    if(!orient) continue;
-    const pal=PAL.slice();
-    for(let i=pal.length-1;i>0;i--){const j=(r()*(i+1))|0;[pal[i],pal[j]]=[pal[j],pal[i]];}
-    return {mask, arrows: orient.map((cells,i)=>({cells,color:pal[i%pal.length]}))};
+function genLevel(n) {
+  const P = params(n);
+  for (let attempt = 0; attempt < 20000; attempt++) {
+    const rnd = mulberry32(n * 104729 + attempt * 7919 + 17);
+    const tiles = tile(P.N, rnd, P.w);
+    if (!tiles) continue;
+    const { cars, occ } = buildCars(P.N, tiles, rnd, n);
+    const blocked = cars.filter(c => c.path.some(([r, k]) => occ[r][k] !== -1)).length;
+    if (blocked < P.minBlocked) continue;
+    if (!isSolvable(P.N, cars)) continue;
+    return { n, N: P.N, cars, blocked, attempts: attempt + 1 };
   }
-  return {mask,arrows:[]};
+  return null;
+}
+// ===== LOGIC END =====
+
+// ===== UI =====
+const $ = id => document.getElementById(id);
+const CONFIG = { LIFE: 1, HINTS: 1, PTS: 100 };
+const LEAVE_MS = 700;
+let save = { prog: 1, score: 0 };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem('car-exit') || '{}')); } catch (e) {}
+function persist() { try { localStorage.setItem('car-exit', JSON.stringify(save)); } catch (e) {} }
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+}
+window.addEventListener('resize', resize);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+let rt = null, zoom = 1, panX = 0, panY = 0;
+function boardGeom() { const cs = Math.min(W, H) * 0.9 / rt.N; return { cs, bw: cs * rt.N }; }
+function clampPan() {
+  const { bw } = boardGeom();
+  const lim = (zoom - 1) * bw / 2 + bw * 0.1;
+  panX = clamp(panX, -lim, lim); panY = clamp(panY, -lim, lim);
 }
 
-/* ---------- state ---------- */
-let startT=0, totalCells=0, removedCells=0;
-function updateBar(){ $('pfill').style.width=(totalCells?removedCells/totalCells*100:0)+'%'; }
-let bestStars={};
-try{bestStars=JSON.parse(localStorage.getItem('arrowStars')||'{}')}catch(e){}
-function starsFor(sec,count){ const par=Math.max(8,count*2.2); return sec<=par?3:(sec<=par*2?2:1); }
-let L=1,MASK=[],arrows=[],occ=[],lives=1,hints=1,hintId=-1,hintT=0,over=false,reviveUsed=false,lastT=performance.now();
-let cs=40,gx0=0,gy0=0;
-function rebuild(){
-  occ=Array.from({length:N},()=>Array(N).fill(-1));
-  arrows.forEach((a,i)=>{ if(!a.gone) a.cells.forEach(([x,y])=>occ[y][x]=i) });
+// ----- sound and voice -----
+let AC = null;
+function tone(f, d, type = 'sine', v = 0.2, slide = null, delay = 0) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
 }
-function removable(a){
-  const ray=rayOf(a);
-  return !ray.some(([x,y])=>occ[y][x]>=0);
+function sfx(k) {
+  if (k === 'go') tone(440, 0.3, 'triangle', 0.2, 880);
+  if (k === 'crash') { tone(160, 0.35, 'sawtooth', 0.25, 40); tone(90, 0.25, 'square', 0.15, 30, 0.05); }
+  if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.2, null, i * 0.12));
+  if (k === 'hint') tone(660, 0.15, 'sine', 0.15);
 }
-function setup(lv){
-  L=lv;
-  const g=gen(lv);
-  MASK=g.mask;
-  arrows=g.arrows.map(a=>({cells:a.cells,color:a.color,gone:false,anim:0,shk:0}));
-  lives=1; hints=1; hintId=-1; over=false; reviveUsed=false;
-  $('lvl').textContent='Level '+lv;
-  startT=performance.now();
-  layout(); rebuild(); updateUI();
-  totalCells=arrows.reduce((t,a)=>t+a.cells.length,0); removedCells=0; updateBar();
+function say(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-IN'; u.rate = 1.05; speechSynthesis.speak(u);
+  } catch (e) {}
 }
-function updateUI(){
-  $('hearts').textContent=lives>0?'❤️':'🤍';
-  $('hc').textContent=hints;
-  $('hc').style.display=hints>0?'block':'none';
-}
-function hint(){
-  if(over||hints<=0) return;
-  const c=arrows.filter(a=>!a.gone&&removable(a));
-  if(!c.length) return;
-  hints--; hintId=arrows.indexOf(c[0]); hintT=performance.now(); updateUI(); SFX.hint();
-}
-function onWin(){
-  over=true; SFX.win();
-  prog=Math.max(prog,Math.min(L+1,LEVELS));
-  try{localStorage.setItem('arrowProg',prog)}catch(e){}
-  const st=starsFor((performance.now()-startT)/1000,arrows.length);
-  bestStars[L]=Math.max(bestStars[L]||0,st);
-  try{localStorage.setItem('arrowStars',JSON.stringify(bestStars))}catch(e){}
-  $('stars').innerHTML=[1,2,3].map(i=>'<span class="'+(i<=st?'':'off')+'">★</span>').join('');
-  show('ovWin',true);
-}
-function onFail(){
-  over=true;
-  $('bRevive').style.display=reviveUsed?'none':'inline-block';
-  show('ovFail',true);
-}
-function revive(){ // placeholder for a rewarded ad: restores one life once per level
-  reviveUsed=true; lives=1; over=false; updateUI();
-  show('ovFail',false);
-}
-function show(id,on){ $(id).classList.toggle('on',on); }
 
-/* ---------- input ---------- */
-cv.addEventListener('pointerdown',e=>{
-  if(over) return;
-  const r=cv.getBoundingClientRect();
-  const px=e.clientX-r.left, py=e.clientY-r.top;
-  const gx=Math.floor((px-gx0)/cs), gy=Math.floor((py-gy0)/cs);
-  // exact cell first, then the neighbouring cells, so small cells are easy to hit
-  let id=-1;
-  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
-    const x=gx+dx, y=gy+dy;
-    if(inside(x,y)&&occ[y][x]>=0){ id=occ[y][x]; break; }
+// ----- ad stub -----
+let adDone = null;
+function openAd(done) { adDone = done; $('ad').classList.add('on'); }
+$('adOk').onclick = () => {
+  $('ad').classList.remove('on');
+  const f = adDone; adDone = null; if (f) f();
+};
+
+// ----- level flow -----
+function startLevel(num) {
+  num = clamp(num, 1, TOTAL);
+  const g = genLevel(num);
+  if (!g) { $('lvl').textContent = 'Level ' + num + ' error'; return; }
+  const occ = Array.from({ length: g.N }, () => Array(g.N).fill(-1));
+  g.cars.forEach(c => {
+    c.t = 0; c.leaving = false; c.gone = false; c.shakeT = 0;
+    c.cells.forEach(([r, k]) => { occ[r][k] = c.id; });
+  });
+  rt = {
+    num, N: g.N, cars: g.cars, occ, gone: new Set(), leaving: [],
+    life: CONFIG.LIFE, hintUsed: false, reviveUsed: false,
+    hintId: -1, hintT: 0, phase: 'play'
+  };
+  zoom = 1; panX = 0; panY = 0;
+  ['fail', 'win', 'menu', 'ad'].forEach(id => $(id).classList.remove('on'));
+  updateHUD();
+}
+
+function canLeave(car) { return car.path.every(([r, k]) => rt.occ[r][k] === -1); }
+
+function tryCar(car) {
+  if (rt.phase !== 'play' || car.leaving || car.gone) return;
+  if (canLeave(car)) {
+    car.leaving = true; car.t = 0; rt.leaving.push(car);
+    car.cells.forEach(([r, k]) => { rt.occ[r][k] = -1; });
+    sfx('go');
+  } else {
+    car.shakeT = 450;
+    rt.life--; sfx('crash'); say('Oops!');
+    if (rt.life <= 0) { rt.phase = 'fail'; setTimeout(failShow, 700); }
   }
-  if(id<0) return;
-  const a=arrows[id];
-  if(removable(a)){
-    a.gone=true; a.anim=0; rebuild(); SFX.move();
-    removedCells+=a.cells.length; updateBar();
-    if(hintId===id) hintId=-1;
-  }else{
-    lives--; a.shk=1; updateUI(); SFX.fail();
-    if(lives<=0){ lives=0; updateUI(); over=true; setTimeout(onFail,450); }
-  }
-});
-$('bHint').onclick=hint;
-$('bRst').onclick=()=>setup(L);
-$('bMenu').onclick=openMenu;
-$('bNext').onclick=()=>{ show('ovWin',false); setup(L<LEVELS?L+1:1); };
-$('bRetry').onclick=()=>{ show('ovFail',false); setup(L); };
-$('bRevive').onclick=revive;
-$('ovMenu').onclick=e=>{ if(e.target.id==='ovMenu') show('ovMenu',false); };
-function openMenu(){
-  const g=$('grid'); g.innerHTML='';
-  for(let i=1;i<=LEVELS;i++){
-    const b=document.createElement('button');
-    b.className='lb'+(i>prog?' lock':'')+(i<prog?' done':'');
-    b.innerHTML=i+'<br><small>'+'★'.repeat(bestStars[i]||0)+'</small>';
-    if(i<=prog) b.onclick=()=>{ show('ovMenu',false); setup(i); };
+  updateHUD();
+}
+
+function tapAt(clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  const x = clientX - rect.left, y = clientY - rect.top;
+  const { cs, bw } = boardGeom();
+  const bx = (x - (W / 2 + panX)) / zoom + bw / 2;
+  const by = (y - (H / 2 + panY)) / zoom + bw / 2;
+  const c = Math.floor(bx / cs), r = Math.floor(by / cs);
+  if (r < 0 || c < 0 || r >= rt.N || c >= rt.N) return;
+  const id = rt.occ[r][c];
+  if (id >= 0) tryCar(rt.cars[id]);
+}
+
+function useHint() {
+  if (!rt || rt.phase !== 'play' || rt.hintUsed) return;
+  const car = rt.cars.find(c => !c.gone && !c.leaving && canLeave(c));
+  if (!car) return;
+  rt.hintUsed = true; rt.hintId = car.id; rt.hintT = 2500;
+  sfx('hint'); updateHUD();
+}
+
+function starsNow() { return 3 - ((rt.hintUsed ? 1 : 0) + (rt.reviveUsed ? 1 : 0)); }
+
+function revive() {
+  openAd(() => {
+    rt.life = 1; rt.reviveUsed = true; rt.phase = 'play';
+    $('fail').classList.remove('on'); updateHUD();
+  });
+}
+
+function failShow() {
+  if (!rt || rt.phase !== 'fail') return;
+  $('fRevive').disabled = rt.reviveUsed;
+  $('fail').classList.add('on');
+}
+
+function winRun() {
+  rt.phase = 'win';
+  const st = starsNow(), pts = CONFIG.PTS + st * 25;
+  save.score += pts;
+  save.prog = Math.max(save.prog, Math.min(TOTAL, rt.num + 1));
+  persist();
+  $('wTitle').textContent = rt.num >= TOTAL ? 'All 300 levels done!' : 'Level complete!';
+  $('wStars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('wScore').textContent = 'Score +' + pts;
+  $('wNext').disabled = rt.num >= TOTAL;
+  $('win').classList.add('on');
+  sfx('win'); say('Level complete!');
+  updateHUD();
+}
+
+function openMenu() {
+  const g = $('grid'); g.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const b = document.createElement('button');
+    b.className = 'lb'; b.textContent = i; b.disabled = i > save.prog;
+    b.onclick = () => startLevel(i);
     g.appendChild(b);
   }
-  show('ovMenu',true);
+  $('menu').classList.add('on');
 }
 
-/* ---------- layout & drawing ---------- */
-function layout(){
-  const dpr=window.devicePixelRatio||1;
-  const w=stage.clientWidth, h=stage.clientHeight;
-  cv.width=w*dpr; cv.height=h*dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  cs=Math.min(w,h)*0.94/N;
-  gx0=(w-cs*N)/2; gy0=(h-cs*N)/2;
-}
-window.addEventListener('resize',()=>{ if(MASK.length) layout(); });
-function center(x,y){ return [gx0+(x+.5)*cs, gy0+(y+.5)*cs]; }
-
-// flat, thin arrow: body line + small triangular head, one colour
-function shape(P,dx,dy,ox,oy,col,glow){
-  ctx.save();
-  ctx.fillStyle=col; ctx.strokeStyle=col;
-  if(glow){ ctx.shadowColor=col; ctx.shadowBlur=glow; }
-  ctx.lineWidth=Math.max(1.5,cs*0.14); ctx.lineCap='round'; ctx.lineJoin='round';
-  ctx.beginPath();
-  P.forEach((p,i)=>{ const x=p[0]+ox, y=p[1]+oy; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
-  ctx.stroke();
-  const hx=P[P.length-1][0]+ox, hy=P[P.length-1][1]+oy;
-  const s=cs*0.32, pw=cs*0.2;
-  const bx=hx-dx*cs*0.04, by=hy-dy*cs*0.04;
-  ctx.beginPath();
-  ctx.moveTo(hx+dx*s, hy+dy*s);
-  ctx.lineTo(bx-dy*pw, by+dx*pw);
-  ctx.lineTo(bx+dy*pw, by-dx*pw);
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
+function updateHUD() {
+  if (!rt) return;
+  $('lvl').textContent = 'Level ' + rt.num + ' / ' + TOTAL;
+  $('score').textContent = 'Score ' + save.score;
+  $('life').textContent = '❤ ' + rt.life;
+  const total = rt.cars.length, out = rt.gone.size;
+  $('cars').textContent = 'Cars out: ' + out + ' / ' + total;
+  $('pfill').style.width = (out / total * 100) + '%';
+  const st = starsNow();
+  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('hintCount').textContent = rt.hintUsed ? '0' : '1';
+  $('bHint').classList.toggle('off', rt.hintUsed);
 }
 
-// Body follows its own path and wiggles like a snake while the head slides out.
-function snakePts(a,p,now){
-  const base=a.cells.map(([x,y])=>center(x,y));
-  const h=base[base.length-1], q=base[base.length-2];
-  let hx=h[0]-q[0], hy=h[1]-q[1]; const l0=Math.hypot(hx,hy); hx/=l0; hy/=l0;
-  const ext=base.concat([[h[0]+hx*(N+3)*cs, h[1]+hy*(N+3)*cs]]);
-  const seg=[0];
-  for(let i=1;i<ext.length;i++) seg.push(seg[i-1]+Math.hypot(ext[i][0]-ext[i-1][0],ext[i][1]-ext[i-1][1]));
-  const Lb=seg[base.length-1];
-  const s1=Lb+p*(N+2)*cs, s0=Math.max(0,s1-Lb);
-  const steps=Math.max(2,Math.ceil((s1-s0)/(cs*0.1)));
-  const out=[]; let dx=hx, dy=hy;
-  for(let k=0;k<=steps;k++){
-    const s=s0+(s1-s0)*k/steps;
-    let i=0; while(i<ext.length-2&&seg[i+1]<s) i++;
-    const sl=(seg[i+1]-seg[i])||1, f=(s-seg[i])/sl;
-    const ux=(ext[i+1][0]-ext[i][0])/sl, uy=(ext[i+1][1]-ext[i][1])/sl;
-    dx=ux; dy=uy;
-    const taper=Math.sin((k/steps)*Math.PI);
-    const wig=Math.sin(s*0.1-now*0.012)*cs*0.22*taper*Math.min(1,p*3);
-    out.push([ext[i][0]+(ext[i+1][0]-ext[i][0])*f-uy*wig, ext[i][1]+(ext[i+1][1]-ext[i][1])*f+ux*wig]);
+// ----- input: tap, pinch zoom, drag pan -----
+const pts = new Map();
+let pinch = null, moved = false, downAt = null;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  moved = false; downAt = { x: e.clientX, y: e.clientY };
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: dist(a, b), z: zoom }; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 2 && pinch) {
+    const [a, b] = [...pts.values()];
+    zoom = clamp(pinch.z * dist(a, b) / pinch.d, 1, 3);
+    clampPan();
+    moved = true;
+  } else if (pts.size === 1 && zoom > 1) {
+    panX += e.clientX - prev.x; panY += e.clientY - prev.y;
+    clampPan(); moved = true;
   }
-  return {P:out,dx,dy};
+  if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8) moved = true;
+});
+function pointerEnd(e) {
+  const wasSingle = pts.size === 1;
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinch = null;
+  if (wasSingle && !moved && rt && rt.phase === 'play') tapAt(e.clientX, e.clientY);
+}
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
+
+// ----- drawing -----
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
-function drawArrow(a,p,glow,now){
-  const {P,dx,dy}=snakePts(a,p,now);
-  const sh=a.shk>0?Math.sin(a.shk*50)*cs*0.12*a.shk:0;
-  shape(P,dx,dy,-dy*sh,dx*sh,a.color,glow);
-}
-
-function draw(now){
-  ctx.clearRect(0,0,stage.clientWidth,stage.clientHeight);
-  ctx.fillStyle='rgba(120,70,20,.07)';
-  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
-    if(!MASK[y][x]) continue;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(gx0+x*cs+cs*.08,gy0+y*cs+cs*.08,cs*.84,cs*.84,cs*.2);
-    else ctx.rect(gx0+x*cs+cs*.08,gy0+y*cs+cs*.08,cs*.84,cs*.84);
-    ctx.fill();
+function drawCar(car, cs) {
+  let minR = 99, minC = 99, maxR = -1, maxC = -1;
+  car.cells.forEach(([r, c]) => {
+    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+  });
+  let x = minC * cs, y = minR * cs;
+  const w = (maxC - minC + 1) * cs, h = (maxR - minR + 1) * cs;
+  let dx = 0, dy = 0;
+  if (car.leaving) {
+    const k = car.t / LEAVE_MS, dist = k * k * (rt.N + car.len + 2) * cs;
+    dx += car.ex[1] * dist; dy += car.ex[0] * dist;
   }
-  arrows.forEach((a,i)=>{
-    if(a.gone&&a.anim>=1) return;
-    const t=a.gone?a.anim*a.anim:0;
-    const glow=(i===hintId)?(10+8*Math.sin(now/120)):0;
-    drawArrow(a,t,glow,now);
-  });
+  if (car.shakeT > 0) {
+    const s = Math.sin(car.shakeT * 0.08) * cs * 0.12;
+    if (car.horiz) dx += s; else dy += s;
+  }
+  x += dx; y += dy;
+
+  const p = cs * 0.08;
+  roundRect(x + p, y + p, w - 2 * p, h - 2 * p, cs * 0.22);
+  ctx.fillStyle = car.color; ctx.fill();
+  ctx.lineWidth = Math.max(1, cs * 0.05); ctx.strokeStyle = '#00000066'; ctx.stroke();
+
+  if (car.id === rt.hintId && rt.hintT > 0) {
+    roundRect(x + p, y + p, w - 2 * p, h - 2 * p, cs * 0.22);
+    ctx.lineWidth = cs * 0.12; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
+  }
+
+  // dark inner panel covering most of the car, like the reference design
+  if (car.horiz) roundRect(x + cs * 0.2, y + cs * 0.2, w - cs * 0.4, h - cs * 0.4, cs * 0.14);
+  else roundRect(x + cs * 0.2, y + cs * 0.2, w - cs * 0.4, h - cs * 0.4, cs * 0.14);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+
+  // exit arrow on the head
+  const sx = x + (car.head[1] - minC) * cs + cs / 2;
+  const sy = y + (car.head[0] - minR) * cs + cs / 2;
+  const psx = car.ex[0] * cs * 0.18, psy = car.ex[1] * cs * 0.18;
+  // bold arrow: shaft plus head, pointing toward the exit side
+  const ax = car.ex[1], ay = car.ex[0];          // screen direction (x, y)
+  const px = -ay, py = ax;                       // perpendicular
+  const P = (u, v) => [sx + ax * u * cs + px * v * cs, sy + ay * u * cs + py * v * cs];
+  const pts = [P(0.02, -0.2), P(0.3, 0), P(0.02, 0.2)];
+  ctx.beginPath();
+  pts.forEach(([x0, y0], i) => (i ? ctx.lineTo(x0, y0) : ctx.moveTo(x0, y0)));
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+
+  // headlights on the exit end
+  ctx.fillStyle = '#fde047'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = cs * 0.15;
+  for (const s of [-1, 1]) {
+    const [lx, ly] = P(0.37, 0.2 * s);
+    ctx.beginPath(); ctx.arc(lx, ly, cs * 0.05, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
 }
 
-function frame(now){
-  const dt=Math.min(50,now-lastT); lastT=now;
-  arrows.forEach(a=>{
-    if(a.gone&&a.anim<1) a.anim=Math.min(1,a.anim+dt/750);
-    if(a.shk>0) a.shk=Math.max(0,a.shk-dt/400);
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(W / 2, H * 0.3, 10, W / 2, H / 2, Math.max(W, H));
+  bg.addColorStop(0, '#f0abfc'); bg.addColorStop(0.55, '#818cf8'); bg.addColorStop(1, '#312e81');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  if (!rt) return;
+
+  const { cs, bw } = boardGeom();
+  ctx.translate(W / 2 + panX, H / 2 + panY);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-bw / 2, -bw / 2);
+
+  // road border around the parking lot
+  const pad = cs * 0.25;
+  ctx.fillStyle = '#4b5563';
+  roundRect(-pad, -pad, bw + 2 * pad, bw + 2 * pad, cs * 0.3); ctx.fill();
+  // parking lot
+  ctx.fillStyle = '#d9dee3'; ctx.fillRect(0, 0, bw, bw);
+
+  rt.cars.forEach(car => { if (!car.gone) drawCar(car, cs); });
+}
+
+// ----- main loop -----
+let last = performance.now();
+function update(dt) {
+  if (!rt) return;
+  rt.leaving = rt.leaving.filter(car => {
+    car.t += dt;
+    if (car.t >= LEAVE_MS) {
+      car.leaving = false; car.gone = true; rt.gone.add(car.id);
+      updateHUD();
+      return false;
+    }
+    return true;
   });
-  if(!over&&arrows.length&&arrows.every(a=>a.gone&&a.anim>=1)) onWin();
-  if(hintId>=0&&now-hintT>2600) hintId=-1;
-  if(MASK.length) draw(now);
+  rt.cars.forEach(c => { if (c.shakeT > 0) c.shakeT -= dt; });
+  if (rt.hintT > 0) rt.hintT -= dt;
+  if (rt.phase === 'play' && rt.leaving.length === 0 && rt.gone.size === rt.cars.length) winRun();
+}
+function frame(now) {
+  const dt = Math.min(50, now - last); last = now;
+  update(dt); draw();
   requestAnimationFrame(frame);
 }
 
-setup(1);
+// ----- buttons -----
+$('bHint').onclick = useHint;
+$('bRestart').onclick = () => { if (rt) startLevel(rt.num); };
+$('bMenu').onclick = openMenu;
+$('fRevive').onclick = revive;
+$('fRetry').onclick = () => startLevel(rt.num);
+$('fMenu').onclick = openMenu;
+$('wNext').onclick = () => startLevel(rt.num + 1);
+$('wRetry').onclick = () => startLevel(rt.num);
+$('wMenu').onclick = openMenu;
+$('menuClose').onclick = () => $('menu').classList.remove('on');
+
+resize();
+startLevel(save.prog);
 requestAnimationFrame(frame);
-/* PWA: offline support */
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
-</body>
-</html>
+</body></html>
