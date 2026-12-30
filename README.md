@@ -1,4 +1,4 @@
-# Parking Jam Escape
+# parking-jam-escape
 
 A tap-to-exit parking puzzle with 300 levels. Tap a car that has a clear road to the edge of the board to send it out. A wrong tap crashes the car and costs your only life.
 
