@@ -1,57 +1,51 @@
 # Parking Jam Escape
 
-A tap-to-exit parking puzzle with 300 levels. Tap a car that has a clear road to the edge of the board to send it out. A wrong tap crashes the car and costs your only life.
+A browser puzzle game. Tap a car to make it leave the parking lot. A car can only leave if the path in its direction is clear. 300 levels, with progress saved on the device.
 
-## Features
+## Files
 
-- **300 levels** that get harder in steps of 20: the board shrinks from 9x9 to a 5x5 floor, cars get shorter, and more cars block each other.
-- **Full boards:** every cell is always filled with a car, so no empty gaps.
-- **Always solvable:** each level is checked with a solver before it is shown.
-- **Cars, vans and buses** with exit arrows and headlights.
-- **One hint per level** (highlights a car that can leave).
-- **Revive** after a failure (video ad stub, see below) or retry.
-- **Star rating:** 3 stars with no hint or revive, 2 with one, 1 with both.
-- **Controls:** tap to exit a car, two-finger pinch to zoom, drag to pan when zoomed.
-- **Sound effects** and spoken "Oops!" and "Level complete!" messages.
-- **Progress** is saved in the browser's localStorage.
+| File | Purpose |
+|---|---|
+| `index.html` | The whole game (HTML, CSS and JavaScript in one file) |
+| `privacy.html` | Privacy policy page (linked from the game menu) |
+| `manifest.json` | Lets the game be installed to a phone home screen |
+| `icon-192.png` | App icon |
+| `ads.txt` | Ad-network authorization file (must be served at the site root) |
+| `LICENSE` | MIT license |
 
 ## Run locally
 
-No build step is needed. Open `index.html` in a browser, or serve the folder:
+Open `index.html` in a browser. No build step or dependencies are needed.
 
-```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
+## Publish on GitHub Pages (free hosting)
 
-## Deploy to GitHub Pages
+1. Create a new public repository on GitHub, for example `parking-jam-escape`.
+2. Upload all files in this folder to the repository root and commit.
+3. Go to **Settings > Pages**. Under "Build and deployment", set **Source** to *Deploy from a branch*, branch `main`, folder `/ (root)`, then save.
+4. After a minute your game is live at `https://<your-username>.github.io/parking-jam-escape/`.
+5. Update the placeholders in `privacy.html` (date, URL, contact email) and commit again.
 
-1. Create a new GitHub repository and push this folder to it.
-2. Go to **Settings > Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main`. The workflow in `.github/workflows/pages.yml` publishes the game.
+## Turn on ads (AdSense, web)
 
-## Project structure
+Ads need an approved account. Approval is not guaranteed, and earnings depend on traffic, country and ad policy compliance. Do not click your own ads.
 
-```
-index.html                  the whole game (HTML, CSS and JavaScript in one file)
-.github/workflows/pages.yml GitHub Pages deploy workflow
-.nojekyll                   stops GitHub Pages from running Jekyll
-LICENSE                     MIT license
-```
+1. Make sure the site has real content and a privacy policy (already included). Deploy it on GitHub Pages first.
+2. Sign up at https://adsense.google.com and add your site URL. Wait for approval, which can take days or weeks.
+3. After approval, copy your publisher ID (`ca-pub-...`) and create an ad unit to get a slot ID.
+4. In `index.html`, find the `ADS` config block and set:
+   ```js
+   const ADS = { enabled: true, client: 'ca-pub-YOURID', bannerSlot: 'YOURSLOT' };
+   ```
+5. In `ads.txt`, replace `pub-XXXXXXXXXXXXXXXX` with your publisher ID (without `ca-`), then commit. AdSense checks this file at `https://<your-site>/ads.txt`.
+6. Update `privacy.html` if you serve ads to EU/UK users. Google requires a consent message (CMP) there.
 
-## Level generator
+### Rewarded "revive with video"
 
-The logic is in the section marked `LOGIC START` / `LOGIC END` in `index.html`:
+The "Revive with video" button calls `openAd()`. Right now it shows a test box. AdSense on the web does not provide rewarded video, so for real rewarded ads you need another provider (for example Google AdMob, which works in Android/iOS app wrappers such as Capacitor or Trusted Web Activity, or a web rewarded-ad network). Replace the body of `openAd` with that provider's code. It must call `done()` only after the ad finishes.
 
-- `params(n)` sets the board size, weights for car lengths, and the minimum number of blocked cars for level `n`.
-- `tile()` covers the whole board with cars of length 2 to 4.
-- `buildCars()` gives each car an exit side and works out its path to the edge.
-- `isSolvable()` checks that every car can be removed in some order.
-- `genLevel(n)` retries with new seeds until a level passes all checks.
+## Privacy
 
-## Ads
-
-The rewarded video ad is only a stub. The "Ad complete (test)" button stands in for a real ad. To add a real ad network, replace `openAd()` with the network's rewarded-ad call and call the callback only when the viewer has watched the ad.
+Progress and score are kept in the browser's local storage on the player's device. The game collects no accounts or personal data itself. Ad providers may use cookies and identifiers as described in `privacy.html`.
 
 ## License
 

@@ -1,40 +1,14 @@
 {
-  "id": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/",
   "name": "Parking Jam Escape",
   "short_name": "Parking Jam",
-  "description": "Tap-to-exit parking puzzle with 300 levels.",
-  "start_url": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/index.html",
-  "scope": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/",
-  "display": "fullscreen",
+  "description": "Tap the cars to clear the parking lot. 300 levels.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#6d28d9",
-  "theme_color": "#6d28d9",
-  "categories": ["games"],
-  "prefer_related_applications": false,
+  "background_color": "#0b3b4f",
+  "theme_color": "#0b3b4f",
   "icons": [
-    {
-      "src": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "https://mansooransari939-cyber.github.io/Parking%20Jam%20Escape/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
   ]
 }
