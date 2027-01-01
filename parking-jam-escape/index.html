@@ -2,10 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3b4f">
-<meta name="description" content="Parking Jam Escape - tap the cars to clear the parking lot. 300 levels.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Parking Jam Escape</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -14,8 +13,12 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe
 #top{padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(#a855f7,#6d28d9 60%,#4c1d95);box-shadow:0 3px 10px #0006}
 #row1{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .chip{background:linear-gradient(#fff,#fde68a);color:#5b21b6;border-radius:14px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 3px 0 #92400e88,0 5px 8px #0004}
-#pbar{height:12px;background:#0a2a38;border-radius:99px;margin:8px 4px 2px;overflow:hidden;box-shadow:inset 0 2px 4px #0008}
-#pfill{height:100%;width:0;background:linear-gradient(90deg,#facc15,#fb923c,#f472b6);box-shadow:inset 0 2px 0 #fff8;transition:width .3s}
+#pbar{position:relative;height:12px;background:#0a2a38;border-radius:99px;margin:10px 4px 4px;box-shadow:inset 0 2px 4px #0008}
+#pfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#15803d,#22c55e,#86efac);box-shadow:inset 0 2px 0 #fff8;transition:width .3s}
+.ps{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:linear-gradient(#52525b,#0a0a0a);transition:background .4s}
+.ps::after{content:'';position:absolute;left:28%;top:16%;width:30%;height:26%;border-radius:50%;background:rgba(255,255,255,.75);opacity:0;transition:opacity .4s}
+.ps.lit{background:linear-gradient(160deg,#fffbe0 0%,#ffd84a 30%,#f59e0b 65%,#9a5b00 100%)}
+.ps.lit::after{opacity:1}
 #row2{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;padding:4px 2px}
 #stars{font-size:20px;letter-spacing:2px;color:#ffd23f;text-shadow:0 2px 0 #b07a00}
 #stage{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 30%,#2f9bc4,#0c4a63)}
@@ -51,15 +54,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <span class="chip" id="score">Score 0</span>
       <span class="chip" id="life">❤ 1</span>
     </div>
-    <div id="pbar"><div id="pfill"></div></div>
-    <div id="row2"><span id="cars">Cars out: 0 / 0</span><span id="stars">★★★</span></div>
+    <div id="pbar"><div id="pfill"></div><span class="ps" style="left:20%"></span><span class="ps" style="left:55%"></span><span class="ps" style="left:95%"></span></div>
+    <div id="row2"><span id="cars">Cars out: 0 / 0</span></div>
   </div>
   <div id="stage"><canvas id="cv"></canvas></div>
-  <div id="adBanner" style="display:none;min-height:60px;background:#0b3b4f;text-align:center"><ins class="adsbygoogle" style="display:block;min-height:60px"></ins></div>
   <div id="bottom">
     <button class="btn c-blue" id="bMenu" aria-label="Levels">▦</button>
+    <button class="btn c-pink" id="bBoard" aria-label="Scoreboard">🏆</button>
     <button class="btn c-yellow" id="bHint" aria-label="Hint">💡<small id="hintCount">1</small></button>
     <button class="btn c-green" id="bRestart" aria-label="Restart">↻</button>
+    <button class="btn c-blue" id="bSound" aria-label="Sound">🔊</button>
   </div>
 </div>
 
@@ -84,7 +88,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   <h2>Levels</h2>
   <div id="grid"></div>
   <button class="go gray" id="menuClose">Close</button>
-  <p style="margin-top:8px;font-size:12px"><a href="privacy.html" style="color:#4c1d95">Privacy Policy</a></p>
+</div></div>
+
+<div class="ov" id="board"><div class="card">
+  <h2>Scoreboard</h2>
+  <p id="bestLine">Best score: 0</p>
+  <p style="font-size:13px;color:#555">Har level ke points gaadiyon ki tadad se badhte hain, isliye level 1 ka score sabse kam hai.</p>
+  <div id="topList" style="text-align:left;margin:8px 0"></div>
+  <button class="go gray" id="boardClose">Close</button>
 </div></div>
 
 <div class="ov" id="ad"><div class="card">
@@ -94,26 +105,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 </div></div>
 
 <script>
-// ===== ADS CONFIG =====
-// Set enabled to true and fill in your IDs after your AdSense account is approved.
-const ADS = { enabled: false, client: 'ca-pub-XXXXXXXXXXXXXXXX', bannerSlot: 'XXXXXXXXXX' };
-if (ADS.enabled) {
-  const s = document.createElement('script');
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS.client;
-  document.head.appendChild(s);
-  const ins = document.querySelector('#adBanner ins');
-  ins.setAttribute('data-ad-client', ADS.client);
-  ins.setAttribute('data-ad-slot', ADS.bannerSlot);
-  ins.setAttribute('data-ad-format', 'auto');
-  ins.setAttribute('data-full-width-responsive', 'true');
-  document.getElementById('adBanner').style.display = 'block';
-  (window.adsbygoogle = window.adsbygoogle || []).push({});
-}
 // ===== LOGIC START =====
 const TOTAL = 300;
-const PALETTE = ['#ef4444','#2563eb','#22c55e','#facc15','#ec4899','#a855f7','#22d3ee','#9ca3af'];
+const PALETTE = ['#e63946','#1d4ed8','#16a34a','#f59e0b','#7e22ce','#ea580c','#0891b2','#db2777','#4338ca','#65a30d','#92400e','#0f766e'];
 
 function mulberry32(a) {
   return function () {
@@ -124,14 +118,15 @@ function mulberry32(a) {
   };
 }
 
-// Every 20 levels: board shrinks (9x9 down to a 5x5 floor), cars get shorter, blocking increases.
+// Board grows 5x5 -> 9x9 over the levels, and the car count rises steadily from about 6 to about 40.
 function params(n) {
-  const b = Math.floor((n - 1) / 20);
+  const t = (n - 1) / (TOTAL - 1);
+  const N = n <= 20 ? 5 : n <= 60 ? 6 : n <= 120 ? 7 : n <= 200 ? 8 : 9;
   return {
-    b,
-    N: Math.max(5, 9 - b),
-    w: [0.92 + 0.01 * b, Math.max(0.05, 0.06 - 0.01 * b), Math.max(0.01, 0.02 - 0.005 * b)], // weights for length 2, 3, 4 (mostly small cars)
-    minBlocked: Math.min(10, 2 + Math.floor(b / 2))
+    N,
+    target: Math.round(6 + 0.1 * (n - 1)),     // level 1 ~6 cars, level 68 ~13, level 300 ~36
+    w: [0.15 + 0.6 * t, 0.3, Math.max(0.05, 0.3 * (1 - t)), 0.2 * (1 - t), 0.1 * (1 - t)], // weights for length 2..6
+    minBlocked: Math.min(8, 1 + Math.floor((n - 1) / 30))
   };
 }
 
@@ -142,7 +137,7 @@ function tile(N, rnd, w) {
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     if (g[r][c] >= 0) continue;
     const opts = [];
-    for (const horiz of [true, false]) for (const L of [2, 3, 4]) {
+    for (const horiz of [true, false]) for (const L of [2, 3, 4, 5, 6]) {
       let ok = true;
       for (let k = 0; k < L && ok; k++) {
         const rr = horiz ? r : r + k, cc = horiz ? c + k : c;
@@ -212,46 +207,12 @@ function genLevel(n) {
     if (!tiles) continue;
     const { cars, occ } = buildCars(P.N, tiles, rnd, n);
     const blocked = cars.filter(c => c.path.some(([r, k]) => occ[r][k] !== -1)).length;
-    if (blocked < (attempt >= 3000 ? 1 : P.minBlocked)) continue;
+    if (Math.abs(cars.length - P.target) > 4) continue;
+    if (blocked < P.minBlocked) continue;
     if (!isSolvable(P.N, cars)) continue;
     return { n, N: P.N, cars, blocked, attempts: attempt + 1 };
   }
-  return genFallback(n);
-}
-
-// Guaranteed solvable: each car is placed only if its exit path is clear of earlier cars,
-// so removing cars in reverse placement order always works.
-function genFallback(n) {
-  const P = params(n), N = P.N;
-  const rnd = mulberry32(n * 7717 + 99);
-  const occ = Array.from({ length: N }, () => Array(N).fill(-1));
-  const cars = [];
-  const inb = (r, c) => r >= 0 && c >= 0 && r < N && c < N;
-  for (let attempt = 0; attempt < 30000; attempt++) {
-    const r = Math.floor(rnd() * N), c = Math.floor(rnd() * N);
-    const horiz = rnd() < 0.5;
-    const L = rnd() < 0.93 ? 2 : (rnd() < 0.5 ? 3 : 4);
-    const cells = [];
-    let ok = true;
-    for (let k = 0; k < L && ok; k++) {
-      const rr = horiz ? r : r + k, cc = horiz ? c + k : c;
-      if (!inb(rr, cc) || occ[rr][cc] >= 0) ok = false; else cells.push([rr, cc]);
-    }
-    if (!ok) continue;
-    const ex = horiz ? [0, rnd() < 0.5 ? 1 : -1] : [rnd() < 0.5 ? 1 : -1, 0];
-    const head = cells.reduce((a, b) => (b[0] * ex[0] + b[1] * ex[1] > a[0] * ex[0] + a[1] * ex[1] ? b : a));
-    const path = [];
-    let pr = head[0] + ex[0], pc = head[1] + ex[1];
-    while (inb(pr, pc)) { path.push([pr, pc]); pr += ex[0]; pc += ex[1]; }
-    if (path.some(([qr, qc]) => occ[qr][qc] >= 0)) continue;
-    const id = cars.length;
-    cars.push({ id, cells, len: L, horiz, ex, head, path,
-      type: L === 4 ? 'bus' : L === 3 ? 'van' : 'car',
-      color: PALETTE[(id * 5 + n) % PALETTE.length] });
-    cells.forEach(([rr, cc]) => { occ[rr][cc] = id; });
-  }
-  const blocked = cars.filter(car => car.path.some(([qr, qc]) => occ[qr][qc] !== -1 && occ[qr][qc] !== car.id)).length;
-  return { n, N, cars, blocked, attempts: 0 };
+  return null;
 }
 // ===== LOGIC END =====
 
@@ -294,12 +255,14 @@ function tone(f, d, type = 'sine', v = 0.2, slide = null, delay = 0) {
   } catch (e) {}
 }
 function sfx(k) {
+  if (save.muted) return;
   if (k === 'go') tone(440, 0.3, 'triangle', 0.2, 880);
   if (k === 'crash') { tone(160, 0.35, 'sawtooth', 0.25, 40); tone(90, 0.25, 'square', 0.15, 30, 0.05); }
   if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.2, null, i * 0.12));
   if (k === 'hint') tone(660, 0.15, 'sine', 0.15);
 }
 function say(text) {
+  if (save.muted) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -307,8 +270,7 @@ function say(text) {
   } catch (e) {}
 }
 
-// ----- rewarded ad hook -----
-// Replace the body of openAd with your rewarded-ad provider. It must call done() only after the ad finishes.
+// ----- ad stub -----
 let adDone = null;
 function openAd(done) { adDone = done; $('ad').classList.add('on'); }
 $('adOk').onclick = () => {
@@ -317,10 +279,9 @@ $('adOk').onclick = () => {
 };
 
 // ----- level flow -----
-const levelCache = {};
 function startLevel(num) {
   num = clamp(num, 1, TOTAL);
-  const g = levelCache[num] || (levelCache[num] = genLevel(num));
+  const g = genLevel(num);
   if (!g) { $('lvl').textContent = 'Level ' + num + ' error'; return; }
   const occ = Array.from({ length: g.N }, () => Array(g.N).fill(-1));
   g.cars.forEach(c => {
@@ -390,8 +351,9 @@ function failShow() {
 
 function winRun() {
   rt.phase = 'win';
-  const st = starsNow(), pts = CONFIG.PTS + st * 25;
+  const st = starsNow(), pts = rt.cars.length * 10 + st * 25;
   save.score += pts;
+  save.top = [...(save.top || []), { lvl: rt.num, pts }].sort((a, b) => b.pts - a.pts).slice(0, 5);
   save.prog = Math.max(save.prog, Math.min(TOTAL, rt.num + 1));
   persist();
   $('wTitle').textContent = rt.num >= TOTAL ? 'All 300 levels done!' : 'Level complete!';
@@ -423,7 +385,8 @@ function updateHUD() {
   $('cars').textContent = 'Cars out: ' + out + ' / ' + total;
   $('pfill').style.width = (out / total * 100) + '%';
   const st = starsNow();
-  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  const pr = rt.gone.size / rt.cars.length;
+  document.querySelectorAll('.ps').forEach((el, i) => el.classList.toggle('lit', pr >= [0.2, 0.55, 0.95][i]));
   $('hintCount').textContent = rt.hintUsed ? '0' : '1';
   $('bHint').classList.toggle('off', rt.hintUsed);
 }
@@ -473,6 +436,13 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
+// lighten (f > 0) or darken (f < 0) a #rrggbb colour
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+  return 'rgb(' + ch(n >> 16 & 255) + ',' + ch(n >> 8 & 255) + ',' + ch(n & 255) + ')';
+}
+
 function drawCar(car, cs) {
   let minR = 99, minC = 99, maxR = -1, maxC = -1;
   car.cells.forEach(([r, c]) => {
@@ -492,258 +462,80 @@ function drawCar(car, cs) {
   }
   x += dx; y += dy;
 
+  const p = cs * 0.07;
+  const bx = x + p, by = y + p, bw = w - 2 * p, bh = h - 2 * p, rr = cs * 0.28;
   const cx = x + w / 2, cy = y + h / 2;
-  const L = car.len * cs - cs * 0.12;
-  const W = cs * 0.74;
-  const R = W * 0.32;
-  const ang = Math.atan2(car.ex[0], car.ex[1]);
+  const L = car.horiz ? bw : bh, Wd = car.horiz ? bh : bw;
+  const ux = car.ex[1], uy = car.ex[0], px = -uy, py = ux;
+  const P = (u, v) => [cx + ux * u + px * v, cy + uy * u + py * v];
 
+  // body with soft shadow and 3D gradient
   ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(ang);
-
-  // wheels
-  ctx.fillStyle = '#111827';
-  for (const fx of [-L * 0.3, L * 0.22]) {
-    for (const s of [-1, 1]) {
-      roundRect(fx - cs * 0.1, s * W / 2 - cs * 0.035, cs * 0.2, cs * 0.07, cs * 0.02);
-      ctx.fill();
-    }
-  }
-
-  // body with shadow
-  ctx.shadowColor = 'rgba(0,0,0,0.4)';
-  ctx.shadowBlur = cs * 0.14;
-  ctx.shadowOffsetY = cs * 0.06;
-  roundRect(-L / 2, -W / 2, L, W, R);
-  ctx.fillStyle = car.color; ctx.fill();
-  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-
-  // glossy shading
-  const shade = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
-  shade.addColorStop(0, 'rgba(255,255,255,0.55)');
-  shade.addColorStop(0.4, 'rgba(255,255,255,0)');
-  shade.addColorStop(1, 'rgba(0,0,0,0.35)');
-  roundRect(-L / 2, -W / 2, L, W, R);
-  ctx.fillStyle = shade; ctx.fill();
-  ctx.lineWidth = Math.max(1, cs * 0.04);
-  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-  roundRect(-L / 2, -W / 2, L, W, R); ctx.stroke();
-
-  // dark windshield at front and rear window
-  roundRect(L * 0.27, -W * 0.36, L * 0.14, W * 0.72, W * 0.12);
-  ctx.fillStyle = '#0f172a'; ctx.fill();
-  roundRect(-L * 0.42, -W * 0.34, L * 0.12, W * 0.68, W * 0.12);
-  ctx.fillStyle = '#0f172a'; ctx.fill();
-
-  // big white exit arrow on the roof, pointing toward the exit
-  const aw = W * 0.5, sw = W * 0.22;
-  ctx.beginPath();
-  ctx.moveTo(-L * 0.24, -sw / 2);
-  ctx.lineTo(L * 0.08, -sw / 2);
-  ctx.lineTo(L * 0.08, -aw / 2);
-  ctx.lineTo(L * 0.24, 0);
-  ctx.lineTo(L * 0.08, aw / 2);
-  ctx.lineTo(L * 0.08, sw / 2);
-  ctx.lineTo(-L * 0.24, sw / 2);
-  ctx.closePath();
-  ctx.fillStyle = '#ffffff'; ctx.fill();
-  ctx.lineWidth = cs * 0.03; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.stroke();
-
-  // headlights and taillights
-  ctx.shadowColor = '#fde047'; ctx.shadowBlur = cs * 0.14;
-  ctx.fillStyle = '#fef9c3';
-  for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.arc(L / 2 - cs * 0.05, s * W * 0.3, W * 0.09, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.shadowColor = '#ef4444'; ctx.shadowBlur = cs * 0.1;
-  ctx.fillStyle = '#dc2626';
-  for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.arc(-L / 2 + cs * 0.04, s * W * 0.3, W * 0.07, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.shadowBlur = 0;
-
-  // hint outline
-  if (car.id === rt.hintId && rt.hintT > 0) {
-    roundRect(-L / 2, -W / 2, L, W, R);
-    ctx.lineWidth = cs * 0.1; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawCarV1(car, cs) {
-  let minR = 99, minC = 99, maxR = -1, maxC = -1;
-  car.cells.forEach(([r, c]) => {
-    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
-    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
-  });
-  let x = minC * cs, y = minR * cs;
-  const w = (maxC - minC + 1) * cs, h = (maxR - minR + 1) * cs;
-  let dx = 0, dy = 0;
-  if (car.leaving) {
-    const k = car.t / LEAVE_MS, dist = k * k * (rt.N + car.len + 2) * cs;
-    dx += car.ex[1] * dist; dy += car.ex[0] * dist;
-  }
-  if (car.shakeT > 0) {
-    const s = Math.sin(car.shakeT * 0.08) * cs * 0.12;
-    if (car.horiz) dx += s; else dy += s;
-  }
-  x += dx; y += dy;
-
-  const cx = x + w / 2, cy = y + h / 2;
-  const L = car.len * cs - cs * 0.14;   // body length along driving direction
-  const W = cs * 0.72;                  // body width
-  const R = W * 0.3;
-  const ang = Math.atan2(car.ex[0], car.ex[1]);
-  const base = car.color;
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(ang);
-
-  // wheels peeking out from the sides
-  ctx.fillStyle = '#111827';
-  for (const fx of [-L * 0.3, L * 0.26]) {
-    for (const s of [-1, 1]) {
-      roundRect(fx - cs * 0.11, s * (W / 2) - cs * 0.04 - (s > 0 ? 0 : 0), cs * 0.22, cs * 0.08, cs * 0.03);
-      ctx.fill();
-    }
-  }
-
-  // body with soft shadow
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = cs * 0.12;
-  ctx.shadowOffsetY = cs * 0.05;
-  roundRect(-L / 2, -W / 2, L, W, R);
-  ctx.fillStyle = base; ctx.fill();
-  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-
-  // glossy shading: highlight on top edge, darker bottom
-  const shade = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
-  shade.addColorStop(0, 'rgba(255,255,255,0.5)');
-  shade.addColorStop(0.45, 'rgba(255,255,255,0)');
-  shade.addColorStop(1, 'rgba(0,0,0,0.35)');
-  roundRect(-L / 2, -W / 2, L, W, R);
-  ctx.fillStyle = shade; ctx.fill();
-  ctx.lineWidth = Math.max(1, cs * 0.04);
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-  roundRect(-L / 2, -W / 2, L, W, R); ctx.stroke();
-
-  // roof / cabin
-  roundRect(-L * 0.2, -W * 0.36, L * 0.4, W * 0.72, W * 0.18);
-  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fill();
-
-  // windshield (front) and rear window
-  const glass = (x0, x1) => {
-    const g = ctx.createLinearGradient(x0, -W * 0.3, x1, W * 0.3);
-    g.addColorStop(0, '#1e3a5f'); g.addColorStop(0.5, '#0f2742'); g.addColorStop(1, '#3b6ea5');
-    roundRect(x0, -W * 0.32, x1 - x0, W * 0.64, W * 0.14);
-    ctx.fillStyle = g; ctx.fill();
-    // glare
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath();
-    ctx.moveTo(x0 + (x1 - x0) * 0.2, -W * 0.3);
-    ctx.lineTo(x0 + (x1 - x0) * 0.4, -W * 0.3);
-    ctx.lineTo(x0 + (x1 - x0) * 0.1, W * 0.3);
-    ctx.lineTo(x0 + (x1 - x0) * 0.0, W * 0.3);
-    ctx.closePath(); ctx.fill();
-  };
-  glass(L * 0.2, L * 0.36);
-  glass(-L * 0.36, -L * 0.2);
-
-  // grille at the front
-  ctx.fillStyle = '#1f2937';
-  roundRect(L / 2 - cs * 0.13, -W * 0.2, cs * 0.07, W * 0.4, cs * 0.02);
-  ctx.fill();
-
-  // headlights (front) and taillights (back)
-  ctx.shadowColor = '#fde047'; ctx.shadowBlur = cs * 0.18;
-  ctx.fillStyle = '#fef9c3';
-  for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.arc(L / 2 - cs * 0.07, s * W * 0.31, W * 0.1, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.shadowColor = '#ef4444'; ctx.shadowBlur = cs * 0.1;
-  ctx.fillStyle = '#dc2626';
-  for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.arc(-L / 2 + cs * 0.06, s * W * 0.31, W * 0.08, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.shadowBlur = 0;
-
-  // hint outline
-  if (car.id === rt.hintId && rt.hintT > 0) {
-    roundRect(-L / 2, -W / 2, L, W, R);
-    ctx.lineWidth = cs * 0.1; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
-  }
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = cs * 0.14; ctx.shadowOffsetY = cs * 0.07;
+  roundRect(bx, by, bw, bh, rr);
+  const g = car.horiz ? ctx.createLinearGradient(bx, by, bx, by + bh) : ctx.createLinearGradient(bx, by, bx + bw, by);
+  g.addColorStop(0, shade(car.color, 0.45));
+  g.addColorStop(0.5, car.color);
+  g.addColorStop(1, shade(car.color, -0.35));
+  ctx.fillStyle = g; ctx.fill();
   ctx.restore();
 
-  // exit arrow on the head cell
-  const sx = x + (car.head[1] - minC) * cs + cs / 2;
-  const sy = y + (car.head[0] - minR) * cs + cs / 2;
-  const ax = car.ex[1], ay = car.ex[0];
-  const px = -ay, py = ax;
-  const P = (u, v) => [sx + ax * u * cs + px * v * cs, sy + ay * u * cs + py * v * cs];
-  const arrowPts = [P(-0.1, -0.12), P(0.18, 0), P(-0.1, 0.12)];
-  ctx.beginPath();
-  arrowPts.forEach(([x0, y0], i) => (i ? ctx.lineTo(x0, y0) : ctx.moveTo(x0, y0)));
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
-}
+  // glossy highlight on one side
+  if (car.horiz) roundRect(bx + cs * 0.08, by + cs * 0.07, bw - cs * 0.16, bh * 0.28, rr * 0.6);
+  else roundRect(bx + cs * 0.07, by + cs * 0.08, bw * 0.28, bh - cs * 0.16, rr * 0.6);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fill();
 
-function drawCarOld(car, cs) {
-  let minR = 99, minC = 99, maxR = -1, maxC = -1;
-  car.cells.forEach(([r, c]) => {
-    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
-    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
-  });
-  let x = minC * cs, y = minR * cs;
-  const w = (maxC - minC + 1) * cs, h = (maxR - minR + 1) * cs;
-  let dx = 0, dy = 0;
-  if (car.leaving) {
-    const k = car.t / LEAVE_MS, dist = k * k * (rt.N + car.len + 2) * cs;
-    dx += car.ex[1] * dist; dy += car.ex[0] * dist;
-  }
-  if (car.shakeT > 0) {
-    const s = Math.sin(car.shakeT * 0.08) * cs * 0.12;
-    if (car.horiz) dx += s; else dy += s;
-  }
-  x += dx; y += dy;
-
-  const p = cs * 0.08;
-  roundRect(x + p, y + p, w - 2 * p, h - 2 * p, cs * 0.22);
-  ctx.fillStyle = car.color; ctx.fill();
-  ctx.lineWidth = Math.max(1, cs * 0.05); ctx.strokeStyle = '#00000066'; ctx.stroke();
+  // dark outline
+  roundRect(bx, by, bw, bh, rr);
+  ctx.lineWidth = cs * 0.045; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.stroke();
 
   if (car.id === rt.hintId && rt.hintT > 0) {
-    roundRect(x + p, y + p, w - 2 * p, h - 2 * p, cs * 0.22);
+    roundRect(bx, by, bw, bh, rr);
     ctx.lineWidth = cs * 0.12; ctx.strokeStyle = '#ffd23f'; ctx.stroke();
   }
 
-  // dark inner panel covering most of the car, like the reference design
-  if (car.horiz) roundRect(x + cs * 0.2, y + cs * 0.2, w - cs * 0.4, h - cs * 0.4, cs * 0.14);
-  else roundRect(x + cs * 0.2, y + cs * 0.2, w - cs * 0.4, h - cs * 0.4, cs * 0.14);
-  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
-
-  // exit arrow on the head
-  const sx = x + (car.head[1] - minC) * cs + cs / 2;
-  const sy = y + (car.head[0] - minR) * cs + cs / 2;
-  const psx = car.ex[0] * cs * 0.18, psy = car.ex[1] * cs * 0.18;
-  // bold arrow: shaft plus head, pointing toward the exit side
-  const ax = car.ex[1], ay = car.ex[0];          // screen direction (x, y)
-  const px = -ay, py = ax;                       // perpendicular
-  const P = (u, v) => [sx + ax * u * cs + px * v * cs, sy + ay * u * cs + py * v * cs];
-  const pts = [P(0.02, -0.2), P(0.3, 0), P(0.02, 0.2)];
-  ctx.beginPath();
-  pts.forEach(([x0, y0], i) => (i ? ctx.lineTo(x0, y0) : ctx.moveTo(x0, y0)));
-  ctx.closePath();
-  ctx.fillStyle = '#ffffff'; ctx.fill();
-
-  // headlights on the exit end
-  ctx.fillStyle = '#fde047'; ctx.shadowColor = '#fde047'; ctx.shadowBlur = cs * 0.15;
+  // dark windows at both ends, with a small shine
+  const winLen = cs * 0.3, winWid = Wd * 0.5;
   for (const s of [-1, 1]) {
-    const [lx, ly] = P(0.37, 0.2 * s);
-    ctx.beginPath(); ctx.arc(lx, ly, cs * 0.05, 0, Math.PI * 2); ctx.fill();
+    const [wx, wy] = P(s * (L / 2 - cs * 0.3), 0);
+    const ww = car.horiz ? winLen : winWid, wh = car.horiz ? winWid : winLen;
+    const wg = ctx.createLinearGradient(wx - ww / 2, wy - wh / 2, wx + ww / 2, wy + wh / 2);
+    wg.addColorStop(0, '#334155'); wg.addColorStop(1, '#020617');
+    roundRect(wx - ww / 2, wy - wh / 2, ww, wh, cs * 0.1);
+    ctx.fillStyle = wg; ctx.fill();
+    roundRect(wx - ww / 2 + ww * 0.14, wy - wh / 2 + wh * 0.14, ww * 0.34, wh * 0.2, cs * 0.04);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
   }
-  ctx.shadowBlur = 0;
+
+  // white arrow with a drop shadow, pointing toward the exit
+  const aL = L * 0.5, aHd = cs * 0.28, sw = cs * 0.07, hw = cs * 0.2;
+  const shape = [
+    P(-aL / 2, -sw), P(aL / 2 - aHd, -sw), P(aL / 2 - aHd, -hw), P(aL / 2, 0),
+    P(aL / 2 - aHd, hw), P(aL / 2 - aHd, sw), P(-aL / 2, sw)
+  ];
+  const tracePath = (ox, oy) => {
+    ctx.beginPath();
+    shape.forEach(([sx, sy], i) => (i ? ctx.lineTo(sx + ox, sy + oy) : ctx.moveTo(sx + ox, sy + oy)));
+    ctx.closePath();
+  };
+  tracePath(cs * 0.03, cs * 0.03);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  tracePath(0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.lineWidth = cs * 0.025; ctx.strokeStyle = '#0b0b0b'; ctx.stroke();
+
+  // lights with glow: yellow at the exit end, red at the tail
+  const eU = L / 2 - cs * 0.12, eV = Wd / 2 - cs * 0.16, lightR = cs * 0.06;
+  for (const [u, col] of [[eU, '#fde047'], [-eU, '#ef4444']]) {
+    for (const v of [-eV, eV]) {
+      const [lx, ly] = P(u, v);
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = cs * 0.12;
+      ctx.beginPath(); ctx.arc(lx, ly, lightR, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.restore();
+    }
+  }
 }
 
 function draw() {
@@ -759,29 +551,12 @@ function draw() {
   ctx.scale(zoom, zoom);
   ctx.translate(-bw / 2, -bw / 2);
 
-  // road all around the board, with dashed lane lines
-  ctx.fillStyle = '#2b3445';
-  ctx.fillRect(-bw * 3, -bw * 3, bw * 7, bw * 7);
-  const pad = cs * 0.5;
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-  ctx.lineWidth = cs * 0.06;
-  ctx.setLineDash([cs * 0.35, cs * 0.3]);
-  ctx.strokeRect(-pad * 1.6, -pad * 1.6, bw + pad * 3.2, bw + pad * 3.2);
-  ctx.setLineDash([]);
-
-  // blue board frame
-  ctx.fillStyle = '#1d6fb8';
-  roundRect(-pad * 0.6, -pad * 0.6, bw + pad * 1.2, bw + pad * 1.2, cs * 0.3); ctx.fill();
-
-  // board surface with faint grid
-  ctx.fillStyle = '#3b9ae0';
-  ctx.fillRect(0, 0, bw, bw);
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.lineWidth = Math.max(1, cs * 0.03);
-  for (let i = 0; i <= rt.N; i++) {
-    ctx.beginPath(); ctx.moveTo(i * cs, 0); ctx.lineTo(i * cs, bw); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i * cs); ctx.lineTo(bw, i * cs); ctx.stroke();
-  }
+  // road border around the parking lot
+  const pad = cs * 0.25;
+  ctx.fillStyle = '#4b5563';
+  roundRect(-pad, -pad, bw + 2 * pad, bw + 2 * pad, cs * 0.3); ctx.fill();
+  // parking lot
+  ctx.fillStyle = '#d9dee3'; ctx.fillRect(0, 0, bw, bw);
 
   rt.cars.forEach(car => { if (!car.gone) drawCar(car, cs); });
 }
@@ -820,9 +595,22 @@ $('wNext').onclick = () => startLevel(rt.num + 1);
 $('wRetry').onclick = () => startLevel(rt.num);
 $('wMenu').onclick = openMenu;
 $('menuClose').onclick = () => $('menu').classList.remove('on');
+function openBoard() {
+  const top = save.top || [];
+  $('bestLine').textContent = 'Total score: ' + save.score + (top.length ? ' · Best level: ' + top[0].pts + ' pts (Level ' + top[0].lvl + ')' : '');
+  $('topList').innerHTML = top.length
+    ? top.map((t, i) => '<p style="margin:4px 0">' + (i + 1) + '. Level ' + t.lvl + ' — ' + t.pts + ' pts</p>').join('')
+    : '<p style="margin:4px 0">Abhi koi level complete nahi hua.</p>';
+  $('board').classList.add('on');
+}
+$('bBoard').onclick = openBoard;
+$('boardClose').onclick = () => $('board').classList.remove('on');
 
+$('bSound').textContent = save.muted ? '🔇' : '🔊';
+$('bSound').onclick = () => { save.muted = !save.muted; persist(); $('bSound').textContent = save.muted ? '🔇' : '🔊'; };
 resize();
 startLevel(save.prog);
 requestAnimationFrame(frame);
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body></html>
