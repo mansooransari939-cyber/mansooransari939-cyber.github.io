@@ -14,17 +14,17 @@
  ],
  "icons": [
   {
-   "src": "jar-192.png",
+   "src": "fruit-sort-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "jar-512.png",
+   "src": "fruit-sort-512.png",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "jar-maskable-512.png",
+   "src": "fruit-sort-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
